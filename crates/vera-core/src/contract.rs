@@ -49,11 +49,15 @@ impl ResourceBudget {
             ("max_cloud_cost_usd", self.max_cloud_cost_usd),
         ] {
             if value.is_some_and(|v| !v.is_finite() || v < 0.0) {
-                return Err(CoreError::Invalid(format!("{name} must be finite and non-negative")));
+                return Err(CoreError::Invalid(format!(
+                    "{name} must be finite and non-negative"
+                )));
             }
         }
         if self.max_memory_bytes == Some(0) {
-            return Err(CoreError::Invalid("max_memory_bytes must be positive".into()));
+            return Err(CoreError::Invalid(
+                "max_memory_bytes must be positive".into(),
+            ));
         }
         Ok(())
     }
@@ -83,12 +87,16 @@ impl OutcomeContract {
             return Err(CoreError::Invalid("unsupported schema_version".into()));
         }
         if self.contract_id.trim().is_empty() || self.capsule_hash.trim().is_empty() {
-            return Err(CoreError::Invalid("contract_id and capsule_hash are required".into()));
+            return Err(CoreError::Invalid(
+                "contract_id and capsule_hash are required".into(),
+            ));
         }
         self.budget.validate()?;
         let unique: BTreeSet<_> = self.mandatory_checks.iter().collect();
         if unique.len() != self.mandatory_checks.len() {
-            return Err(CoreError::Invalid("mandatory_checks contains duplicates".into()));
+            return Err(CoreError::Invalid(
+                "mandatory_checks contains duplicates".into(),
+            ));
         }
         if self
             .risk_ceiling

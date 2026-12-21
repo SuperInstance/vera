@@ -11,12 +11,29 @@ use crate::{
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ExecutionStep {
-    DeterministicTool { tool_id: String, params: Value },
-    RetrieveContext { index_id: String, top_k: usize },
-    Generate { generator_id: String, max_output_bytes: usize },
-    Verify { check_ids: Vec<String> },
-    Repair { generator_id: String, max_retries: u8 },
-    CloudTeacher { provider_id: String, model_id: String },
+    DeterministicTool {
+        tool_id: String,
+        params: Value,
+    },
+    RetrieveContext {
+        index_id: String,
+        top_k: usize,
+    },
+    Generate {
+        generator_id: String,
+        max_output_bytes: usize,
+    },
+    Verify {
+        check_ids: Vec<String>,
+    },
+    Repair {
+        generator_id: String,
+        max_retries: u8,
+    },
+    CloudTeacher {
+        provider_id: String,
+        model_id: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -39,7 +56,9 @@ impl PredictedResources {
             ("cloud_cost_usd", self.cloud_cost_usd),
         ] {
             if value.is_some_and(|v| !v.is_finite() || v < 0.0) {
-                return Err(CoreError::Invalid(format!("{name} must be finite and non-negative")));
+                return Err(CoreError::Invalid(format!(
+                    "{name} must be finite and non-negative"
+                )));
             }
         }
         Ok(())
@@ -61,6 +80,7 @@ pub struct ExecutionPlan {
 pub struct PolicyChoice {
     pub policy_version: String,
     pub candidate_plan_ids: Vec<String>,
+    /// Offers rejected before selection, with deterministic human-readable reasons.
     pub rejected_plans: BTreeMap<String, String>,
     pub propensities: BTreeMap<String, f64>,
     pub selected_plan_id: String,
@@ -89,8 +109,14 @@ pub struct CandidateArtifact {
 
 impl CandidateArtifact {
     pub fn content_hash(&self) -> Result<String, CoreError> {
-        if self.telemetry_features.values().any(|value| !value.is_finite()) {
-            return Err(CoreError::Invalid("telemetry features must be finite".into()));
+        if self
+            .telemetry_features
+            .values()
+            .any(|value| !value.is_finite())
+        {
+            return Err(CoreError::Invalid(
+                "telemetry features must be finite".into(),
+            ));
         }
         content_hash(self)
     }
@@ -109,7 +135,9 @@ pub struct OutcomeObservation {
 impl OutcomeObservation {
     pub fn validate(&self) -> Result<(), CoreError> {
         if !self.loss.is_finite() || self.loss < 0.0 {
-            return Err(CoreError::Invalid("observed loss must be finite and non-negative".into()));
+            return Err(CoreError::Invalid(
+                "observed loss must be finite and non-negative".into(),
+            ));
         }
         Ok(())
     }
@@ -152,7 +180,9 @@ impl DecisionRecord {
                 certificate.validate()?;
             }
             if !plan_ids.insert(&offer.plan_id) {
-                return Err(CoreError::Invalid("duplicate plan IDs in decision offers".into()));
+                return Err(CoreError::Invalid(
+                    "duplicate plan IDs in decision offers".into(),
+                ));
             }
         }
         for observation in &self.observations {
@@ -160,7 +190,9 @@ impl DecisionRecord {
         }
         if let Some(choice) = &self.choice {
             if !plan_ids.contains(&choice.selected_plan_id) {
-                return Err(CoreError::Invalid("selected plan is absent from offers".into()));
+                return Err(CoreError::Invalid(
+                    "selected plan is absent from offers".into(),
+                ));
             }
             if choice.replay_selected_plan()? != choice.selected_plan_id {
                 return Err(CoreError::Invalid(
@@ -170,7 +202,10 @@ impl DecisionRecord {
             if choice.candidate_plan_ids.iter().collect::<BTreeSet<_>>()
                 != choice.propensities.keys().collect::<BTreeSet<_>>()
                 || choice.rejected_plans.contains_key(&choice.selected_plan_id)
-                || choice.rejected_plans.keys().any(|id| !plan_ids.contains(id))
+                || choice
+                    .rejected_plans
+                    .keys()
+                    .any(|id| !plan_ids.contains(id))
             {
                 return Err(CoreError::Invalid(
                     "policy choice has inconsistent feasible or rejected plan sets".into(),

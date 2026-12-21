@@ -20,7 +20,6 @@
       "properties": {
         "deadline_ms": {"type": "integer", "minimum": 1},
         "max_energy_joules": {"type": ["number", "null"], "minimum": 0},
-        "max_energy_joules": {"type": ["number", "null"], "minimum": 0},
         "max_memory_bytes": {"type": ["integer", "null"], "minimum": 1},
         "max_cloud_cost_usd": {"type": ["number", "null"], "minimum": 0}
       }

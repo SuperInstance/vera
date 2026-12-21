@@ -77,6 +77,7 @@ pub struct ExecutionTelemetry {
 pub struct RiskCertificate {
     pub certificate_id: String,
     pub method: String,
+    /// Named mean-loss target, not a per-task probability guarantee.
     pub loss_definition: String,
     pub upper_mean_loss: f64,
     pub alpha: f64,
@@ -98,7 +99,10 @@ impl RiskCertificate {
                 return Err(CoreError::Invalid(format!("{name} must be in [0, 1]")));
             }
         }
-        if self.delta.is_some_and(|v| !v.is_finite() || !(0.0..=1.0).contains(&v)) {
+        if self
+            .delta
+            .is_some_and(|v| !v.is_finite() || !(0.0..=1.0).contains(&v))
+        {
             return Err(CoreError::Invalid("delta must be in [0, 1]".into()));
         }
         if self.sample_size == 0
@@ -133,6 +137,7 @@ pub struct AssuranceReport {
 }
 
 impl AssuranceReport {
+    #[allow(clippy::too_many_arguments)]
     pub fn evaluate(
         contract: &OutcomeContract,
         candidate_hash: String,
@@ -149,13 +154,25 @@ impl AssuranceReport {
         if let Some(cert) = &risk_certificate {
             cert.validate()?;
         }
-        let unique_checks: BTreeSet<_> = checks_executed.iter().map(|check| &check.check_name).collect();
+
+        let unique_checks: BTreeSet<_> = checks_executed
+            .iter()
+            .map(|check| &check.check_name)
+            .collect();
         if unique_checks.len() != checks_executed.len() {
             return Err(CoreError::Invalid("duplicate executed check names".into()));
         }
         for (name, actual, limit) in [
-            ("energy", telemetry.energy_joules, contract.budget.max_energy_joules),
-            ("cloud cost", telemetry.cloud_cost_usd, contract.budget.max_cloud_cost_usd),
+            (
+                "energy",
+                telemetry.energy_joules,
+                contract.budget.max_energy_joules,
+            ),
+            (
+                "cloud cost",
+                telemetry.cloud_cost_usd,
+                contract.budget.max_cloud_cost_usd,
+            ),
             (
                 "memory",
                 telemetry.memory_bytes.map(|value| value as f64),
@@ -163,10 +180,14 @@ impl AssuranceReport {
             ),
         ] {
             if actual.is_some_and(|value| !value.is_finite() || value < 0.0) {
-                return Err(CoreError::Invalid(format!("actual {name} telemetry is invalid")));
+                return Err(CoreError::Invalid(format!(
+                    "actual {name} telemetry is invalid"
+                )));
             }
             if matches!((actual, limit), (Some(value), Some(limit)) if value > limit) {
-                return Err(CoreError::Invalid(format!("actual {name} exceeds contract budget")));
+                return Err(CoreError::Invalid(format!(
+                    "actual {name} exceeds contract budget"
+                )));
             }
         }
 
@@ -175,7 +196,10 @@ impl AssuranceReport {
             rejection_reasons.push("actual latency exceeds contract deadline".into());
         }
         for mandatory in &contract.mandatory_checks {
-            match checks_executed.iter().find(|check| check.check_name == *mandatory) {
+            match checks_executed
+                .iter()
+                .find(|check| check.check_name == *mandatory)
+            {
                 None => rejection_reasons.push(format!("missing mandatory check: {mandatory}")),
                 Some(check) if !check.passed => {
                     rejection_reasons.push(format!("failed mandatory check: {mandatory}"))
@@ -188,9 +212,8 @@ impl AssuranceReport {
 
         if let Some(ceiling) = contract.risk_ceiling {
             match &risk_certificate {
-                None => rejection_reasons.push(
-                    "contract requires a risk certificate, but none is valid".into(),
-                ),
+                None => rejection_reasons
+                    .push("contract requires a risk certificate, but none is valid".into()),
                 Some(cert) if !cert.applies_to(&contract.capsule_hash, contract.risk_class) => {
                     rejection_reasons.push(
                         "risk certificate does not match active capsule and risk class".into(),
@@ -232,6 +255,9 @@ impl AssuranceReport {
         })
     }
 
+    /// Recomputes every derived assurance field against its contract and
+    /// candidate. This prevents deserialized reports from asserting arbitrary
+    /// acceptance, claims, hashes, or rejection reasons.
     pub fn validate_for(
         &self,
         contract: &OutcomeContract,
