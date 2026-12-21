@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vera.local/schemas/skill-capsule.schema.json",
+  "title": "VERA CapsuleManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "capsule_id", "version", "kind", "created_by", "artifact_hashes", "evaluation_evidence", "parent_hash"],
+  "properties": {
+    "schema_version": {"const": "vera.capsule.v1"},
+    "capsule_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["capability", "verifier_change_request", "evaluation"]},
+    "created_by": {"type": "string", "minLength": 1},
+    "artifact_hashes": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+    "evaluation_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "evidence_hash", "origin"],
+        "properties": {
+          "evidence_id": {"type": "string", "minLength": 1},
+          "evidence_hash": {"type": "string", "minLength": 1},
+          "origin": {"enum": ["physical_observation", "deterministic_recheck", "recorded_replay", "simulation", "model_judgment", "synthetic"]}
+        }
+      }
+    },
+    "parent_hash": {"type": ["string", "null"]}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "vera.contract.v1",
+  "contract_id": "demo-exact-json",
+  "goal": "Produce the exact demonstration artifact",
+  "artifact_type": "json",
+  "mandatory_checks": ["exact_json"],
+  "risk_class": "low",
+  "cloud_policy": "forbidden",
+  "budget": {
+    "deadline_ms": 1000,
+    "max_energy_joules": 10.0,
+    "max_memory_bytes": 1000000,
+    "max_cloud_cost_usd": 0.0
+  },
+  "fallback": "abstain_with_diagnostics",
+  "risk_ceiling": null,
+  "capsule_hash": "mock-capsule-v1"
+}

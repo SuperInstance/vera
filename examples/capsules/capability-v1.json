@@ -1,0 +1,18 @@
+{
+  "schema_version": "vera.capsule.v1",
+  "capsule_id": "example-capability",
+  "version": "1.0.0",
+  "kind": "capability",
+  "created_by": "example-author",
+  "artifact_hashes": {
+    "adapter": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "evaluation_evidence": [
+    {
+      "evidence_id": "offline-regression",
+      "evidence_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "simulation"
+    }
+  ],
+  "parent_hash": null
+}

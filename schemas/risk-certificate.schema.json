@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vera.local/schemas/risk-certificate.schema.json",
+  "title": "VERA RiskCertificate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["certificate_id", "method", "loss_definition", "upper_mean_loss", "alpha", "delta", "calibration_set_hash", "capsule_hash", "risk_class", "sample_size", "issued_at_unix_ms"],
+  "properties": {
+    "certificate_id": {"type": "string", "minLength": 1},
+    "method": {"type": "string", "minLength": 1},
+    "loss_definition": {"type": "string", "minLength": 1},
+    "upper_mean_loss": {"type": "number", "minimum": 0, "maximum": 1},
+    "alpha": {"type": "number", "minimum": 0, "maximum": 1},
+    "delta": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "calibration_set_hash": {"type": "string", "minLength": 1},
+    "capsule_hash": {"type": "string", "minLength": 1},
+    "risk_class": {"enum": ["low", "medium", "high", "safety_critical"]},
+    "sample_size": {"type": "integer", "minimum": 1},
+    "issued_at_unix_ms": {"type": "integer", "minimum": 0}
+  }
+}

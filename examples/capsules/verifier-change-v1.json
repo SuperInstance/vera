@@ -1,0 +1,18 @@
+{
+  "schema_version": "vera.capsule.v1",
+  "capsule_id": "example-verifier-change",
+  "version": "1.0.0",
+  "kind": "verifier_change_request",
+  "created_by": "model-assisted-author",
+  "artifact_hashes": {
+    "verifier": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "evaluation_evidence": [
+    {
+      "evidence_id": "independent-shadow-regression",
+      "evidence_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "origin": "deterministic_recheck"
+    }
+  ],
+  "parent_hash": null
+}

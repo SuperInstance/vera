@@ -1,0 +1,16 @@
+{
+  "plan_id": "uncertified-local",
+  "steps": [
+    {"kind": "generate", "generator_id": "mock", "max_output_bytes": 1024},
+    {"kind": "verify", "check_ids": ["exact_json"]}
+  ],
+  "predicted": {
+    "latency_ms": 5,
+    "energy_joules": 0.1,
+    "memory_bytes": 1000,
+    "cloud_cost_usd": 0.0,
+    "expected_loss": 0.01
+  },
+  "uses_cloud": false,
+  "risk_certificate": null
+}

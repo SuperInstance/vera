@@ -1,0 +1,18 @@
+{
+  "schema_version": "vera.contract.v1",
+  "contract_id": "high-risk-certified-demo",
+  "goal": "Demonstrate version-bound statistical gating",
+  "artifact_type": "json",
+  "mandatory_checks": ["exact_json"],
+  "risk_class": "high",
+  "cloud_policy": "forbidden",
+  "budget": {
+    "deadline_ms": 1000,
+    "max_energy_joules": 10.0,
+    "max_memory_bytes": 1000000,
+    "max_cloud_cost_usd": 0.0
+  },
+  "fallback": "abstain_with_diagnostics",
+  "risk_ceiling": 0.1,
+  "capsule_hash": "mock-capsule-v1"
+}

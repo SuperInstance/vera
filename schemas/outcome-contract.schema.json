@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vera.local/schemas/outcome-contract.schema.json",
+  "title": "VERA OutcomeContract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract_id", "goal", "artifact_type", "mandatory_checks", "risk_class", "cloud_policy", "budget", "fallback", "risk_ceiling", "capsule_hash"],
+  "properties": {
+    "schema_version": {"const": "vera.contract.v1"},
+    "contract_id": {"type": "string", "minLength": 1},
+    "goal": {"type": "string"},
+    "artifact_type": {"type": "string"},
+    "mandatory_checks": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "risk_class": {"enum": ["low", "medium", "high", "safety_critical"]},
+    "cloud_policy": {"enum": ["forbidden", "async_only", "allowed"]},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deadline_ms", "max_energy_joules", "max_memory_bytes", "max_cloud_cost_usd"],
+      "properties": {
+        "deadline_ms": {"type": "integer", "minimum": 1},
+        "max_energy_joules": {"type": ["number", "null"], "minimum": 0},
+        "max_energy_joules": {"type": ["number", "null"], "minimum": 0},
+        "max_memory_bytes": {"type": ["integer", "null"], "minimum": 1},
+        "max_cloud_cost_usd": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "fallback": {
+      "oneOf": [
+        {"enum": ["controlled_stop", "safe_hold_state", "abstain_with_diagnostics"]},
+        {"type": "object", "additionalProperties": false, "required": ["revert_to_last_verified_artifact"], "properties": {"revert_to_last_verified_artifact": {"type": "object", "additionalProperties": false, "required": ["artifact_hash"], "properties": {"artifact_hash": {"type": "string", "minLength": 1}}}}}
+      ]
+    },
+    "risk_ceiling": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "capsule_hash": {"type": "string", "minLength": 1}
+  }
+}

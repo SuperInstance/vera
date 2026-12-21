@@ -1,0 +1,16 @@
+{
+  "plan_id": "cloud-specialist",
+  "steps": [
+    {"kind": "cloud_teacher", "provider_id": "example-provider", "model_id": "example-model"},
+    {"kind": "verify", "check_ids": ["exact_json"]}
+  ],
+  "predicted": {
+    "latency_ms": 100,
+    "energy_joules": 0.2,
+    "memory_bytes": 1000,
+    "cloud_cost_usd": 0.01,
+    "expected_loss": 0.001
+  },
+  "uses_cloud": true,
+  "risk_certificate": null
+}
