@@ -1,0 +1,32 @@
+name: Reproducible defect
+description: Report an observed mismatch between a documented contract and behavior
+title: "[Defect]: "
+body:
+  - type: textarea
+    id: contract
+    attributes:
+      label: Expected contract
+      description: Link the documentation, invariant, or example and state the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include commands, inputs, commit, platform, and relevant non-sensitive output.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result
+      description: Include the actual exit code and error category. Do not include secrets or private ledgers.
+    validations:
+      required: true
+  - type: textarea
+    id: regression
+    attributes:
+      label: Proposed regression or falsifier
+      description: What test would fail before the fix and pass afterward?
+    validations:
+      required: true

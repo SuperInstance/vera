@@ -1,0 +1,7 @@
+# Repository and release ownership
+* @SuperInstance
+
+# Workflow and deployment changes always require owner review.
+/.github/workflows/ @SuperInstance
+/docs/DEPLOYMENT.md @SuperInstance
+/docs/CRATES_IO_PUBLISHING.md @SuperInstance

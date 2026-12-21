@@ -1,0 +1,32 @@
+name: Architecture or capability proposal
+description: Propose a scoped improvement without broadening VERA's claims implicitly
+title: "[Proposal]: "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: User outcome
+      description: What task becomes possible or safer?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and acceptance checks
+      description: Define reproducible positive and negative cases and their evidence origins.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Non-goals and risks
+      description: State security, migration, calibration, and operational boundaries.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Include simpler alternatives and the observation that would make this proposal unnecessary.
+    validations:
+      required: true

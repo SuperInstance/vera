@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reporting boundary
+    url: https://github.com/SuperInstance/vera/blob/main/SECURITY.md
+    about: Read the private-reporting instructions before disclosing a vulnerability.
+  - name: Architecture and guarantee boundaries
+    url: https://github.com/SuperInstance/vera/blob/main/docs/GUARANTEES.md
+    about: Check whether the requested behavior is outside the reference implementation's scope.
