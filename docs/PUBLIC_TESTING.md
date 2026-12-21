@@ -73,11 +73,11 @@ GitHub repository search was tested both with default metadata search and explic
 | Default: `"verifiable AI runtime"` | No results |
 | Default: `"auditable edge AI"` | No results |
 | Default: `"off-policy evaluation" "risk calibration"` | No results |
-| `in:readme "verifiable AI runtime"` | VERA did not appear before the opening phrase was improved |
+| `in:readme "verifiable AI runtime"` | VERA appeared among six results after the README opening was improved |
 | `in:readme "auditable edge AI"` | VERA appeared |
 | `in:readme "off-policy evaluation" "risk calibration"` | VERA appeared |
 
-The README opening was subsequently changed to include “verifiable AI runtime” naturally. A later index refresh must be checked before claiming discovery for that phrase.
+The README opening now includes “verifiable AI runtime” naturally. A post-publication GitHub README search on 2026-12-22 returned VERA among six results for that phrase; general web indexing remains a separate check.
 
 General web searches for the generic phrases and for `site:github.com/SuperInstance/vera` did not return the new repository during this test. This is an indexing/discoverability limitation, not a repository accessibility failure.
 
