@@ -8,3 +8,5 @@ __pycache__/
 *.jsonl
 *.checkpoint.json
 .DS_Store
+.docs-src/
+/site/

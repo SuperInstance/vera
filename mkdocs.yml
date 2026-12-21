@@ -1,0 +1,53 @@
+site_name: VERA — Verified Execution and Resource Adaptation
+site_description: Fail-closed AI execution, scoped verification, resource-aware routing, and replayable evidence.
+repo_url: https://github.com/SuperInstance/vera
+repo_name: SuperInstance/vera
+docs_dir: .docs-src
+site_dir: site
+
+theme:
+  name: readthedocs
+
+nav:
+  - Home: index.md
+  - Architecture:
+      - Overview: docs/ARCHITECTURE.md
+      - Guarantee boundaries: docs/GUARANTEES.md
+      - Security: docs/SECURITY.md
+      - Production adapters: docs/ADAPTERS.md
+  - Tutorials:
+      - 01 — Scoped artifacts: tutorials/01-first-verified-artifact.md
+      - 02 — Rejection and fallback: tutorials/02-rejection-and-fallback.md
+      - 03 — Risk-aware routing: tutorials/03-risk-aware-routing.md
+      - 04 — Ledger and replay: tutorials/04-ledger-and-replay.md
+      - 05 — Tampering and truncation: tutorials/05-tampering-and-truncation.md
+      - 06 — Residency and capsules: tutorials/06-residency-and-capsules.md
+      - 07 — Off-policy evaluation: tutorials/07-off-policy-evaluation.md
+      - 08 — Risk calibration: tutorials/08-risk-calibration.md
+      - 09 — Resource governor: tutorials/09-resource-governor.md
+      - 10 — Domain adapter: tutorials/10-domain-adapter.md
+  - Operations:
+      - Deployment and releases: docs/DEPLOYMENT.md
+      - Public playtesting: docs/PUBLIC_TESTING.md
+      - Examples: examples/index.md
+      - Policy lab: policy_lab/index.md
+      - Migration: docs/MIGRATION.md
+      - Development playtest log: docs/PLAYTEST_LOG.md
+      - Contributing: CONTRIBUTING.md
+      - Security policy: SECURITY.md
+
+exclude_docs: |
+  .git/
+  .github/
+  target/
+  site/
+  crates/
+  schemas/
+  deployment/
+  scripts/
+
+markdown_extensions:
+  - tables
+  - fenced_code
+  - toc:
+      permalink: true
