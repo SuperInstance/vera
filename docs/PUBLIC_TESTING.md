@@ -51,6 +51,24 @@ Observed results:
 - Local Markdown links passed across 23 documents.
 - The strict documentation build produced 25 HTML pages.
 
+## Refined public source acceptance
+
+After residency hardening and release preparation, the public non-workflow tree was compared with the validated local refinement and then cloned anonymously at commit `8e8b9851fa510da34a233249ebf0ff786578fe29`.
+
+Observed from that clean public checkout:
+
+- Formatting and strict Clippy passed.
+- All 18 Rust tests passed, including double-release rejection with another lease still active.
+- All 9 Python tests and the statistical tutorials passed.
+- Cargo and the locked, source-installed `vera` binary each passed all 11 scenarios.
+- All executable examples and expected-negative checks passed.
+- Five schema/document pairs validated with duplicate-key rejection enabled.
+- Package file-list inspection passed for all five crates; dependency-free core assembly packaged 12 files without publishing.
+- Local Markdown links passed across 26 documents.
+- The strict documentation build produced 27 HTML pages.
+
+The anonymous clone had no `.github/workflows` directory. A separate workflow publication attempt returned `403: Forbidden: insufficient scopes`, so these source results are not presented as hosted CI, Pages, or release success.
+
 ## Persona outcomes
 
 | Perspective | Real task performed | Outcome |
@@ -74,7 +92,7 @@ GitHub repository search was tested both with default metadata search and explic
 | Default: `"auditable edge AI"` | No results |
 | Default: `"off-policy evaluation" "risk calibration"` | No results |
 | `in:readme "verifiable AI runtime"` | VERA appeared among six results after the README opening was improved |
-| `in:readme "auditable edge AI"` | VERA appeared |
+| `in:readme "auditable edge AI"` | VERA appeared among nine results in the refined retest |
 | `in:readme "off-policy evaluation" "risk calibration"` | VERA appeared |
 
 The README opening now includes “verifiable AI runtime” naturally. A post-publication GitHub README search on 2026-12-22 returned VERA among six results for that phrase; general web indexing remains a separate check.
@@ -100,14 +118,18 @@ General web searches for the generic phrases and for `site:github.com/SuperInsta
 |---|---|
 | Public repository HTTPS response | 200 |
 | Public Actions page response | 200; this only proves page accessibility |
-| Public Actions workflow inventory | 0 workflows; CI is not active yet |
+| Public Actions workflow inventory | 1 workflow, `Dependabot Updates`; VERA CI, documentation, and release workflows are absent |
 | Public Releases page response | 200 |
 | Public Releases API | 0 releases; no binary release is claimed |
 | Presumed GitHub Pages URL | 404; no documentation deployment is claimed |
 | GitHub Actions CI definitions | Prepared and locally exercised; activation requires workflow-capable repository authorization |
 | Tagged release workflow | Prepared; no public release or checksum test has occurred |
-| Strict documentation build | Passed locally with 25 HTML pages |
+| Strict documentation build | Passed from the refined anonymous clone with 27 HTML pages |
 | Public release archive and checksum | Pending an actual release |
 | Public Pages deployment | Pending workflow authorization and Pages configuration |
 
 The remaining activation steps are in [Deployment and release operations](DEPLOYMENT.md). This table should be updated only from observed public results.
+
+## VERA Native visibility check
+
+On 2026-12-22, `https://github.com/SuperInstance/vera-native` returned anonymous HTTP 404 and an unauthenticated HTTPS clone failed. No repository-visibility or administration operation is available through the connected integration. The owner must use **Settings → General → Danger Zone → Change visibility → Make public**, or reconnect an integration with repository-administration authorization. The nine-probe Native laboratory cannot be externally acceptance-tested until that visibility change is actually observed.
