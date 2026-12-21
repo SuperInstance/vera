@@ -2,7 +2,7 @@
 
 ## Method and limits
 
-This document records external-style tests against the public `SuperInstance/vera` repository. The developer and newcomer perspectives below are **structured simulated personas backed by real commands**, not interviews or studies with human participants. A successful local command is not presented as a successful GitHub Actions run, release, or Pages deployment.
+This document records external-style tests against the public `SuperInstance/vera` repository on 2026-12-22. The developer and newcomer perspectives below are **structured simulated personas backed by real commands**, not interviews or studies with human participants. A successful local command is not presented as a successful GitHub Actions run, release, or Pages deployment.
 
 ## Baseline public clone
 
@@ -19,36 +19,95 @@ Observed on the first public clone:
 
 These observations led to source synchronization, a use-case-first README, explicit clone and dependency instructions, a lockfile, and an installable binary named `vera`.
 
-## Persona test matrix
+## Final fresh-clone developer test
 
-| Perspective | Discovery or task | Acceptance criterion |
+A second anonymous clone was made after publication fixes. The public tree matched the validated local source byte-for-byte apart from the workflow directory awaiting GitHub authorization and the evolving test report itself.
+
+The following were run from that fresh checkout:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+PYTHONPATH=policy_lab/src python3 -m unittest discover -s policy_lab/tests -v
+cargo install --path crates/vera-cli --locked --root /tmp/vera-final-install
+/tmp/vera-final-install/bin/vera --help
+/tmp/vera-final-install/bin/vera scenarios
+bash examples/run_all.sh
+python3 scripts/validate_examples.py
+python3 scripts/check_markdown_links.py
+python3 scripts/build_docs.py
+```
+
+Observed results:
+
+- Formatting and strict Clippy passed without modifying the checkout.
+- All 17 Rust tests passed.
+- All 9 Python tests passed.
+- Locked source installation produced an executable named `vera`.
+- The installed binary passed all 11 scenarios.
+- The complete example collection passed, including expected-negative tamper and truncation checks.
+- Five schema/document pairs validated with duplicate-key rejection enabled.
+- Local Markdown links passed across 23 documents.
+- The strict documentation build produced 25 HTML pages.
+
+## Persona outcomes
+
+| Perspective | Real task performed | Outcome |
 |---|---|---|
-| Rust systems developer | Clone, run locked tests, install the CLI, invoke it by name | Clean checkout works without local path edits; installed command is `vera` |
-| Edge-AI / robotics engineer | Determine whether VERA provides hard-real-time or physical safety | Limitations and required adapters are visible before integration |
-| AI assurance evaluator | Find evidence grades, signer authentication, tamper tests, and assurance recomputation | Positive and negative checks are executable and scoped |
-| Data scientist | Find DM/IPS/DR, calibration, overlap, and queue experiments without knowing VERA | Python entry points and statistical assumptions are directly linked |
-| Generic tool seeker | Search for fail-closed AI execution, verifiable AI runtime, or auditable edge AI | Repository description and opening use terms matching the problem rather than only the project acronym |
+| Rust systems developer | Fresh clone, locked lint/tests, CLI installation, installed-binary scenario run | Passed; no source edits or local path patches needed |
+| Edge-AI / robotics engineer | Read the opening non-goals, adapter boundaries, residency model, and virtual-queue guarantee limits | Passed for expectation-setting; no hardware or hard-real-time capability was inferred |
+| AI assurance evaluator | Run trusted-signer verification, replay, forced rejection, tamper and truncation checks, and inconsistent-report scenario | Passed; self-consistency and signer authentication remained visibly distinct |
+| Data scientist | Install `policy_lab` into a clean virtual environment and invoke both console scripts | Passed; DM/IPS/DR, calibration, audit, and queue outputs were produced |
+| Generic tool seeker | Run generic GitHub and web searches without including `VERA` in the query | Mixed; details below |
 
-## Public improvement themes
+These are task-based inspections, not claims about human satisfaction, long-term usability, or production readiness.
+
+## Discovery tests
+
+GitHub repository search was tested both with default metadata search and explicit `in:readme` search:
+
+| Generic query | Observed result |
+|---|---|
+| Default: `"fail-closed" "AI execution"` | VERA appeared among six results |
+| Default: `"verifiable AI runtime"` | No results |
+| Default: `"auditable edge AI"` | No results |
+| Default: `"off-policy evaluation" "risk calibration"` | No results |
+| `in:readme "verifiable AI runtime"` | VERA did not appear before the opening phrase was improved |
+| `in:readme "auditable edge AI"` | VERA appeared |
+| `in:readme "off-policy evaluation" "risk calibration"` | VERA appeared |
+
+The README opening was subsequently changed to include “verifiable AI runtime” naturally. A later index refresh must be checked before claiming discovery for that phrase.
+
+General web searches for the generic phrases and for `site:github.com/SuperInstance/vera` did not return the new repository during this test. This is an indexing/discoverability limitation, not a repository accessibility failure.
+
+## Improvements made from public testing
 
 1. Lead with problems the toolkit solves, not internal architecture terminology.
-2. Provide both source installation and `cargo run` paths.
-3. Install Python prerequisites explicitly; do not assume NumPy is present.
-4. Link statistical users directly to off-policy evaluation and calibration tutorials.
-5. Make production non-goals and adapter boundaries visible above the first command.
-6. Keep status badges absent until their CI targets actually pass.
-7. Treat CI workflow activation, release download, and Pages response as separate acceptance checks.
+2. Add explicit “when to use,” “when not to use,” and role-specific entry paths.
+3. Provide anonymous clone commands and install Python prerequisites explicitly.
+4. Add a lockfile and locked CI/install commands.
+5. Make source installation produce the documented `vera` executable.
+6. Link statistical users directly to off-policy evaluation and calibration tutorials.
+7. Add contribution, security-reporting, deployment, and external-testing guides.
+8. Add strict schema, duplicate-key, Markdown-link, and documentation-build checks.
+9. Keep status badges absent until their CI targets actually pass.
+10. Keep the `UNLICENSED` status visible. Choosing a redistribution license is an owner decision and remains an adoption consideration; automation must not silently select one.
 
-## Deployment acceptance ledger
+## Public endpoint and deployment ledger
 
-| Check | Current evidence |
+| Check | Observed evidence |
 |---|---|
-| Unauthenticated public clone | Passed |
-| Rust and Python suites from public source | Passed after formatting correction; final synchronized tree requires a fresh rerun |
-| GitHub Actions CI | Workflow definition prepared; activation requires workflow-capable repository authorization |
-| Tagged release workflow | Definition prepared; no release is claimed until a public release exists |
-| Public release archive and checksum | Not yet tested |
-| Strict documentation build | Passed locally; 24 HTML pages produced |
-| GitHub Pages deployment | Not yet tested; Pages source must select GitHub Actions |
+| Public repository HTTPS response | 200 |
+| Public Actions page response | 200; this only proves page accessibility |
+| Public Actions workflow inventory | 0 workflows; CI is not active yet |
+| Public Releases page response | 200 |
+| Public Releases API | 0 releases; no binary release is claimed |
+| Presumed GitHub Pages URL | 404; no documentation deployment is claimed |
+| GitHub Actions CI definitions | Prepared and locally exercised; activation requires workflow-capable repository authorization |
+| Tagged release workflow | Prepared; no public release or checksum test has occurred |
+| Strict documentation build | Passed locally with 25 HTML pages |
+| Public release archive and checksum | Pending an actual release |
+| Public Pages deployment | Pending workflow authorization and Pages configuration |
 
-The table is intentionally explicit about pending checks. It should be updated only from observed public results.
+The remaining activation steps are in [Deployment and release operations](DEPLOYMENT.md). This table should be updated only from observed public results.
