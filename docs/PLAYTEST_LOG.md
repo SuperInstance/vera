@@ -1,0 +1,145 @@
+# Playtest and documentation process
+
+## Purpose
+
+This log records how the executable examples and tutorials were derived. Documentation was based on reproduced behavior rather than desired behavior. Negative checks were considered successful only when the tool rejected the expected invalid condition.
+
+## Environment
+
+- Architecture: x86_64 Linux development host.
+- Rust used during extended validation: stable 1.100.1.
+- Python: 3.12.12.
+- NumPy: 2.2.5.
+- No Jetson AGX Thor, CUDA runtime, robot, cloud provider, or physical sensor was used.
+
+All performance, hardware, physical-safety, and cloud behaviors remain outside these tests.
+
+## Baseline validation
+
+The initial reference implementation was exercised through unit tests and a CLI demo. The first complete baseline run passed 12 Rust tests and 8 Python tests. An exact-JSON artifact was accepted, decision replay returned `local-mock`, and a signed checkpoint matched the ledger head.
+
+An important implementation defect was found during baseline development: ordinary JSON serialization converted nested NaN and infinity values to `null`. A formatter-only correction did not intercept that behavior. Canonicalization was rebuilt around a typed intermediate representation that rejects non-finite floats recursively before JSON encoding. Tests now cover nested non-finite values.
+
+## Exploratory runtime tests
+
+| Experiment | Procedure | Observed result |
+|---|---|---|
+| Accepted execution | Run the default demo | Exact artifact accepted; scoped claim emitted |
+| Repeated append | Run the demo twice against the same files | Two valid entries; checkpoint sequence 2 |
+| Decision replay | Replay sequence 0 | Replayed and selected IDs both `local-mock` |
+| Invalid artifact | Run with `--force-invalid` after adding the option | `accepted: false`; mandatory `exact_json` failure recorded |
+| Deadline infeasibility | Offer 1,001 ms against 1,000 ms | `NoFeasiblePlan` |
+| Missing risk certificate | Require a certificate on a high-risk plan without one | `NoFeasiblePlan` |
+| Matching certificate | Bind synthetic certificate to active capsule and risk class | Plan feasible; artifact accepted |
+| Cloud prohibition | Offer lower-predicted-loss cloud plan under `forbidden` | Local plan selected; cloud rejection reason logged |
+| Risk-aware exploration | Use epsilon 1 and draw 0.9 | Low risk selects B; high risk deterministically selects A |
+| Unknown hard-budget resource | Remove energy prediction under an energy ceiling | Plan rejected |
+| Residency lease | Attempt eviction with an outstanding lease | Rejected; eviction succeeds after release |
+| Verifier self-review | Author attempts to approve verifier change | Independent-review error |
+| Forged assurance consistency | Modify report contract hash | Report validation rejects it |
+
+The eleven named cross-component cases are available through:
+
+```bash
+cargo run -p vera-cli -- scenarios
+```
+
+Observed result: 11 of 11 passed.
+
+## Tampering and truncation tests
+
+### Modification
+
+A script changed the first record's contract goal without changing its recorded hash. Verification rejected the resulting ledger.
+
+### Suffix truncation
+
+A two-entry ledger was reduced to one entry while retaining the original checkpoint. Verification rejected it because checkpoint sequence and head no longer matched.
+
+### Key substitution discovery
+
+An exploratory test replaced the checkpoint public key and generated a valid signature with the replacement key. The first external signing attempt failed because it used struct declaration order rather than VERA's canonical sorted-key JSON. After correcting the external canonicalization:
+
+- embedded-key self-consistency verification accepted the replacement signature;
+- this demonstrated that self-consistency did not authenticate the signer;
+- trusted-key pinning was added;
+- the substituted signer then failed trusted-key verification as expected.
+
+This discovery is now both a Rust regression test and a CLI tutorial.
+
+## Statistical playtests
+
+### Estimator mechanics
+
+Command:
+
+```bash
+PYTHONPATH=policy_lab/src python3 -m vera_policy.tutorials
+```
+
+Observed absolute error with seed 42:
+
+| Samples | DM | IPS | DR |
+|---:|---:|---:|---:|
+| 1,000 | 0.000917 | 0.022155 | 0.018983 |
+| 5,000 | 0.000160 | 0.013100 | 0.002648 |
+| 20,000 | 0.000076 | 0.004861 | 0.006781 |
+| 50,000 | 0.000095 | 0.007138 | 0.006087 |
+
+Interpretation: the direct model was favored by the deliberately oracle-plus-noise setup. The results were not used to claim universal estimator superiority or monotonic convergence.
+
+### Finite-sample calibration
+
+Using independent synthetic outcomes with expected unsafe rate 0.02, `alpha = 0.05`, and `delta = 0.05`:
+
+| Samples | Outcome |
+|---:|---|
+| 20 | Fail closed |
+| 200 | Fail closed |
+| 2,000 | Certificate, threshold 0.8, upper bound about 0.0487 |
+| 10,000 | Certificate, threshold 1.0, upper bound about 0.0396 |
+
+The examples preserve the small-sample refusals rather than tuning them away.
+
+### Audit allocation
+
+For scores `[100, 1, 1, 1]` and one rare plus three common states, the observed mixture assigned approximately:
+
+```text
+0.829612, 0.056796, 0.056796, 0.056796
+```
+
+All states retained support. Weight caps were demonstrated and documented as bias-introducing.
+
+### Virtual queue
+
+With service budget 2 and overload arrivals 5:
+
+```text
+Overload: 3, 6, 9, 12
+Recovery with zero arrivals: 10, 8, 6, 4, 2
+```
+
+This behavior motivated a tutorial on admission control and the difference between average-budget recovery and hard deadlines.
+
+## Improvements made after playtesting
+
+- Added trusted-signer verification distinct from embedded-key self-consistency.
+- Added `PolicyChoice.rejected_plans` with deterministic reasons.
+- Upgraded decision records to `vera.decision.v2`.
+- Added assurance-report recomputation during decision-record validation.
+- Added stricter feasible/rejected set and candidate/report consistency checks.
+- Added forced-invalid, scenario, replay, and trusted-key CLI paths.
+- Added eleven cross-component scenarios.
+- Added non-destructive tamper/truncate fixtures and an all-examples script.
+- Added reproducible statistical tutorial experiments and regression tests.
+- Added tested plan, contract, capsule, and certificate fixtures.
+- Expanded operator, security, migration, and educational documentation.
+
+## Final verification method
+
+The release process runs formatting, strict Clippy, all Rust and Python tests, all scenarios, repeated demo append, trusted-key verification, replay, forced rejection, expected-negative ledger checks, schema/example parsing, and archive integrity verification.
+
+## Documentation rule
+
+A tutorial may describe a behavior as observed only if it was run successfully or an expected rejection was reproduced. Unimplemented production integrations remain adapter boundaries. Hardware metrics are not inferred from host tests.
