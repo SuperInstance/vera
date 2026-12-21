@@ -39,7 +39,7 @@ If you only need ordinary model inference without acceptance evidence, resource 
 
 VERA is not a claim that a model is trustworthy. It makes six questions explicit: What outcome is required? What evidence is sufficient for this risk class? Which feasible execution option is worth its cost? What exactly was checked, assumed, and observed? Can the decision be replayed and the evidence authenticated? How can the system improve without weakening its own safeguards?
 
-The repository contains a working Rust workspace, a Python policy laboratory, an eleven-scenario executable architecture tour, positive and negative examples, ten tutorials, JSON Schemas, CI/CD definitions, and a documented playtesting process.
+The repository contains a working Rust workspace, a Python policy laboratory, an eleven-scenario executable architecture tour, positive and negative examples, ten tutorials, JSON Schemas, and a documented playtesting process. CI/CD and deployment workflows are prepared but require separate activation; their observed status is tracked in [Public acceptance testing](docs/PUBLIC_TESTING.md).
 
 ## Contents
 
@@ -248,6 +248,8 @@ cargo install --path crates/vera-cli --locked --root /tmp/vera-install
 Tagged source and prebuilt binary archives are intended to be attached to [GitHub Releases](https://github.com/SuperInstance/vera/releases) by the release workflow. Until a release is visible there, use the source installation above; no binary installation claim is made. Release automation and checksum verification are documented in [Deployment and release operations](docs/DEPLOYMENT.md).
 
 The Rust crates are **not currently published to crates.io**. Publication remains disabled while the owner selects a redistribution license and resolves the existing `vera-core` registry-name collision. Package metadata and a credentialed-agent handoff are prepared in [crates.io publication readiness](docs/CRATES_IO_PUBLISHING.md).
+
+Hosted CI, GitHub Pages, and GitHub releases are **not currently observed as active**. The prepared operations and authorization prerequisites are in [Deployment and release operations](docs/DEPLOYMENT.md).
 
 ## Guided learning path
 
@@ -671,9 +673,7 @@ For a dependency-light checkout, the `PYTHONPATH` commands require only NumPy an
 ## Repository map
 
 ```text
-.github/workflows/ci.yml        Rust/Python CI, installation, and examples
-.github/workflows/release.yml   Tagged native binary/source releases
-.github/workflows/docs.yml      Strict documentation build and Pages deployment
+.github/                       Ownership, dependency, issue, and PR controls
 Cargo.toml                     Rust workspace and shared dependencies
 Cargo.lock                     Reproducible Rust dependency resolution
 Makefile                       Common development commands
