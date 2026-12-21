@@ -1,6 +1,6 @@
 # VERA — fail-closed AI execution with auditable evidence
 
-**Verified Execution and Resource Adaptation (VERA)** is a Rust + Python reference toolkit for AI systems that must **check outputs before accepting them, reject infeasible plans, respect local/cloud and resource policies, and preserve replayable decision evidence**.
+**Verified Execution and Resource Adaptation (VERA)** is a Rust + Python **verifiable AI runtime reference toolkit** for AI systems that must **check outputs before accepting them, reject infeasible plans, respect local/cloud and resource policies, and preserve replayable decision evidence**.
 
 Use it when a model, tool, retrieval service, or cloud teacher can propose an answer but should not decide on its own whether that answer is acceptable.
 
