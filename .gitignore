@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.coverage
+*.jsonl
+*.checkpoint.json
+.DS_Store

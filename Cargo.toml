@@ -1,0 +1,32 @@
+[workspace]
+members = [
+    "crates/vera-core",
+    "crates/vera-policy",
+    "crates/vera-ledger",
+    "crates/vera-runtime",
+    "crates/vera-cli",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1.0"
+async-trait = "0.1"
+clap = { version = "4.5", features = ["derive"] }
+ed25519-dalek = "2.2"
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde-value = "0.7"
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+tokio = { version = "1.48", features = ["macros", "rt-multi-thread", "time"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
