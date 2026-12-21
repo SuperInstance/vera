@@ -1,6 +1,11 @@
 [package]
 name = "vera-core"
 version = "0.2.0"
+description = "Outcome contracts, execution records, and deterministic verification types for VERA"
+readme = "README.md"
+keywords = ["ai", "verification", "audit", "policy", "edge-ai"]
+categories = ["development-tools"]
+repository.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

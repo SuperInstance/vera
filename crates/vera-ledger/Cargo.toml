@@ -1,6 +1,11 @@
 [package]
 name = "vera-ledger"
 version = "0.2.0"
+description = "Hash-chained VERA decision evidence with Ed25519 checkpoints and trusted-key verification"
+readme = "README.md"
+keywords = ["ai", "verification", "audit", "policy", "edge-ai"]
+categories = ["development-tools", "cryptography"]
+repository.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -12,7 +17,7 @@ hex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-vera-core = { path = "../vera-core" }
+vera-core = { path = "../vera-core", version = "0.2.0" }
 
 [dev-dependencies]
 tempfile = "3.23"

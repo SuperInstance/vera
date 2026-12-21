@@ -1,6 +1,11 @@
 [package]
 name = "vera-cli"
 version = "0.2.0"
+description = "Command-line demonstrations, scenarios, ledger verification, and replay for VERA"
+readme = "README.md"
+keywords = ["ai", "verification", "audit", "policy", "edge-ai"]
+categories = ["command-line-utilities", "development-tools"]
+repository.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -16,7 +21,7 @@ clap.workspace = true
 ed25519-dalek.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
-vera-core = { path = "../vera-core" }
-vera-ledger = { path = "../vera-ledger" }
-vera-policy = { path = "../vera-policy" }
-vera-runtime = { path = "../vera-runtime" }
+vera-core = { path = "../vera-core", version = "0.2.0" }
+vera-ledger = { path = "../vera-ledger", version = "0.2.0" }
+vera-policy = { path = "../vera-policy", version = "0.2.0" }
+vera-runtime = { path = "../vera-runtime", version = "0.2.0" }

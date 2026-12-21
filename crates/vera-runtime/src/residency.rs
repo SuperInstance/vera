@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -20,8 +22,10 @@ pub enum ResidencyError {
     },
     #[error("artifact cannot be evicted while leases are outstanding")]
     OutstandingLeases,
-    #[error("artifact has no outstanding lease")]
+    #[error("artifact lease is unknown, already released, or from another generation")]
     NoOutstandingLease,
+    #[error("artifact lease ID space is exhausted")]
+    LeaseIdExhausted,
 }
 
 /// Residency lifecycle is independent of pinning and accelerator partition.
@@ -32,7 +36,8 @@ pub struct ArtifactResidency {
     pub pinned: bool,
     pub partition_id: Option<String>,
     pub generation: u64,
-    leases: u32,
+    next_lease_id: u64,
+    active_leases: BTreeSet<u64>,
 }
 
 impl ArtifactResidency {
@@ -43,7 +48,8 @@ impl ArtifactResidency {
             pinned: false,
             partition_id: None,
             generation: 0,
-            leases: 0,
+            next_lease_id: 0,
+            active_leases: BTreeSet::new(),
         }
     }
 
@@ -94,26 +100,31 @@ impl ArtifactResidency {
                 to: ResidencyState::Resident,
             });
         }
-        self.leases += 1;
+        let lease_id = self.next_lease_id;
+        self.next_lease_id = self
+            .next_lease_id
+            .checked_add(1)
+            .ok_or(ResidencyError::LeaseIdExhausted)?;
+        self.active_leases.insert(lease_id);
         Ok(ArtifactLease {
             artifact_id: self.artifact_id.clone(),
             generation: self.generation,
+            lease_id,
         })
     }
 
     pub fn release_lease(&mut self, lease: ArtifactLease) -> Result<(), ResidencyError> {
-        if self.leases == 0
-            || lease.artifact_id != self.artifact_id
-            || lease.generation != self.generation
-        {
+        if lease.artifact_id != self.artifact_id || lease.generation != self.generation {
             return Err(ResidencyError::NoOutstandingLease);
         }
-        self.leases -= 1;
+        if !self.active_leases.remove(&lease.lease_id) {
+            return Err(ResidencyError::NoOutstandingLease);
+        }
         Ok(())
     }
 
     pub fn begin_eviction(&mut self) -> Result<(), ResidencyError> {
-        if self.leases > 0 {
+        if !self.active_leases.is_empty() {
             return Err(ResidencyError::OutstandingLeases);
         }
         self.transition(ResidencyState::Evicting)
@@ -125,7 +136,7 @@ impl ArtifactResidency {
     }
 
     pub fn leases(&self) -> u32 {
-        self.leases
+        u32::try_from(self.active_leases.len()).unwrap_or(u32::MAX)
     }
 }
 
@@ -133,6 +144,7 @@ impl ArtifactResidency {
 pub struct ArtifactLease {
     pub artifact_id: String,
     pub generation: u64,
+    pub lease_id: u64,
 }
 
 #[cfg(test)]
@@ -154,5 +166,29 @@ mod tests {
         artifact.finish_eviction().unwrap();
         assert_eq!(artifact.state, ResidencyState::ColdOnNvme);
         assert!(artifact.finish_load(generation + 10).is_err());
+    }
+
+    #[test]
+    fn double_release_cannot_hide_another_active_lease() {
+        let mut artifact = ArtifactResidency::cold("model-a");
+        let generation = artifact.begin_load().unwrap();
+        artifact.finish_load(generation).unwrap();
+        let first = artifact.acquire_lease().unwrap();
+        let second = artifact.acquire_lease().unwrap();
+        assert_ne!(first.lease_id, second.lease_id);
+
+        artifact.release_lease(first.clone()).unwrap();
+        assert_eq!(
+            artifact.release_lease(first).unwrap_err(),
+            ResidencyError::NoOutstandingLease
+        );
+        assert_eq!(artifact.leases(), 1);
+        assert_eq!(
+            artifact.begin_eviction().unwrap_err(),
+            ResidencyError::OutstandingLeases
+        );
+
+        artifact.release_lease(second).unwrap();
+        artifact.begin_eviction().unwrap();
     }
 }
