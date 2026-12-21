@@ -1,0 +1,15 @@
+[package]
+name = "vera-policy"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+vera-core = { path = "../vera-core" }
+
+[dev-dependencies]
+serde_json.workspace = true
