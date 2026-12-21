@@ -70,3 +70,9 @@ Rust crates and `vera-policy-lab` are version 0.2.0. The educational architectur
 ## Documentation
 
 The expanded README, ten tutorials, example collection, and playtest log are part of the release. Start with `examples/run_all.sh` to exercise new behavior after upgrading.
+
+## Unreleased residency-state hardening
+
+`ArtifactResidency` now stores unique active lease IDs rather than only a count, and `ArtifactLease` adds `lease_id`. Existing code that only acquires, releases, and inspects leases retains its general flow. Code constructing an `ArtifactLease` field-by-field must supply the ID issued by `acquire_lease`; fabricated IDs are rejected.
+
+The serialized residency representation changes. Older snapshots containing only a lease count do not silently deserialize into the new state. Reconcile outstanding work and rehydrate artifact residency through explicit adapter logic rather than treating missing lease IDs as zero outstanding leases. This fail-closed migration is intentional: double-releasing a cloned lease must not authorize eviction while another lease remains active.

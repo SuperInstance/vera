@@ -136,9 +136,17 @@ This behavior motivated a tutorial on admission control and the difference betwe
 - Added tested plan, contract, capsule, and certificate fixtures.
 - Expanded operator, security, migration, and educational documentation.
 
+## Native-informed residency and release hardening
+
+An adversarial lease review found that the original count-only residency model could not distinguish two clones of one lease from two independent leases. Releasing the same clone twice could therefore decrement the count for another outstanding lease. The model now issues unique lease IDs, tracks the active set, rejects duplicate/foreign/stale releases, and keeps eviction blocked until every issued ID has been released. A regression test holds two leases, double-releases the first, verifies that one lease remains, and confirms that eviction stays blocked until the second is released.
+
+The refined local tree passed formatting, strict Clippy, 18 Rust tests, 9 Python tests, all 11 scenarios, all executable examples and expected-negative checks, schema validation, statistical tutorials, locked source installation, and the installed-binary scenario run. Local Markdown validation covered 26 documents. After documentation staging moved from the mounted workspace to a fresh local temporary directory, three consecutive strict builds passed and produced 27 HTML pages.
+
+Registry diagnostics deliberately stopped short of publication. Package file-list inspection passed for all five crates. The dependency-free core package assembled with 12 files, but dependent package assembly stopped because `vera-core = "^0.2.0"` resolved only to the unrelated registry project's `0.3.0`. This confirmed that path builds and package-list inspection are not substitutes for ordered registry dry runs. License, package names, publication enablement, and permanent publication remain separate owner-authorized decisions.
+
 ## Final verification method
 
-The release process runs formatting, strict Clippy, all Rust and Python tests, all scenarios, repeated demo append, trusted-key verification, replay, forced rejection, expected-negative ledger checks, schema/example parsing, and archive integrity verification.
+The release process runs formatting, strict Clippy, all Rust and Python tests, all scenarios, repeated demo append, trusted-key verification, replay, forced rejection, expected-negative ledger checks, schema/example parsing, package-content inspection, dependency-free package assembly, strict documentation builds, and archive integrity verification.
 
 ## Documentation rule
 

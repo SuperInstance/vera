@@ -13,7 +13,7 @@ No cloud credentials, model-provider keys, or production signing keys are requir
 
 | Workflow | Trigger | Result |
 |---|---|---|
-| `.github/workflows/ci.yml` | Every push and pull request | Formatting, strict Clippy, locked Rust tests, Python tests, schemas, local links, source installation, scenarios, and positive/negative examples |
+| `.github/workflows/ci.yml` | Every push and pull request | Formatting, strict Clippy, locked Rust tests, package-content checks, dependency-free core package assembly, Python tests, schemas, local links, source installation, scenarios, and positive/negative examples |
 | `.github/workflows/docs.yml` | Documentation changes on `main`, or manual dispatch | Strict MkDocs build and GitHub Pages deployment |
 | `.github/workflows/release.yml` | `v*` tag, or manual build-only dispatch | Native release builds, eleven-scenario smoke tests, binary/source archives, and checksums |
 
