@@ -247,12 +247,14 @@ cargo install --path crates/vera-cli --locked --root /tmp/vera-install
 
 Tagged source and prebuilt binary archives are intended to be attached to [GitHub Releases](https://github.com/SuperInstance/vera/releases) by the release workflow. Until a release is visible there, use the source installation above; no binary installation claim is made. Release automation and checksum verification are documented in [Deployment and release operations](docs/DEPLOYMENT.md).
 
+The Rust crates are **not currently published to crates.io**. Publication remains disabled while the owner selects a redistribution license and resolves the existing `vera-core` registry-name collision. Package metadata and a credentialed-agent handoff are prepared in [crates.io publication readiness](docs/CRATES_IO_PUBLISHING.md).
+
 ## Guided learning path
 
 The tutorials build on each other, but each also identifies its own guarantee boundary.
 
 | Order | Tutorial | Main lesson |
-|---:|---|---|
+|---:|---:|---|
 | 1 | `tutorials/01-first-verified-artifact.md` | What a scoped proof does and does not mean |
 | 2 | `tutorials/02-rejection-and-fallback.md` | Artifact rejection, infeasibility, and fallback are different |
 | 3 | `tutorials/03-risk-aware-routing.md` | Hard constraints precede value-of-computation optimization |
@@ -538,6 +540,7 @@ ColdOnNvme -> Loading -> Resident -> Evicting -> ColdOnNvme
 
 - Load completion requires the current generation.
 - Eviction is rejected while leases are outstanding.
+- Each lease has a unique tracked ID; double release fails and cannot hide another active lease.
 - Pinning and accelerator partition are independent attributes.
 - Corruption and partial-load policy belong to the adapter.
 
@@ -675,6 +678,7 @@ Cargo.toml                     Rust workspace and shared dependencies
 Cargo.lock                     Reproducible Rust dependency resolution
 Makefile                       Common development commands
 CONTRIBUTING.md                Change and evidence requirements
+CHANGELOG.md                   Release and unreleased-change history
 SECURITY.md                    Vulnerability reporting policy
 mkdocs.yml                     Public documentation navigation
 requirements-dev.txt           Python test/schema/documentation dependencies
@@ -706,6 +710,8 @@ docs/
   PLAYTEST_LOG.md              Commands, observations, discoveries, fixes
   PUBLIC_TESTING.md            External-style developer and newcomer checks
   DEPLOYMENT.md                CI, Pages, release, and verification operations
+  CRATES_IO_PUBLISHING.md      Registry readiness, decisions, and acceptance
+  CRATES_IO_AGENT_PROMPT.md    Credentialed release-agent handoff
   MIGRATION.md                 Changes from reference release 0.1.0
 ```
 
@@ -924,13 +930,13 @@ No. It is intentionally public and reproducible. Replace it through a protected 
 6. Risk certificates are version-bound and mean-loss scoped.
 7. High-risk live exploration is disabled.
 8. Capability updates cannot silently modify their verification policy.
-9. Artifact eviction respects generations and outstanding leases.
+9. Artifact eviction respects generations and unique outstanding leases; duplicate release fails closed.
 10. Assurance reports are derived and recomputable.
 11. Decision replay, verifier replay, inference re-execution, and physical reconstruction remain distinct.
 12. No statistical, cryptographic, or runtime mechanism is described as guaranteeing more than its stated assumptions support.
 
 ## Development history and license status
 
-The source tree records its playtesting and release evolution in Git history and `docs/PLAYTEST_LOG.md`. The Rust package metadata marks the repository `UNLICENSED`; no redistribution license is implied.
+The source tree records its playtesting and release evolution in Git history, `CHANGELOG.md`, and `docs/PLAYTEST_LOG.md`. The Rust package metadata marks the repository `UNLICENSED`; no redistribution license is implied. crates.io publication requires the explicit owner decisions and external acceptance checks in `docs/CRATES_IO_PUBLISHING.md`.
 
 For normative interpretation of outputs, read `docs/GUARANTEES.md`. For security deployment requirements, read `docs/SECURITY.md`.
