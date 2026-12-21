@@ -3,48 +3,51 @@
 from __future__ import annotations
 
 import shutil
-import subprocess
-import sys
+import tempfile
 from pathlib import Path
 
+from mkdocs.commands.build import build
+from mkdocs.config import load_config
+
 ROOT = Path(__file__).resolve().parents[1]
-STAGING = ROOT / ".docs-src"
 
 
-def copy_file(source: str, destination: str) -> None:
-    target = STAGING / destination
+def copy_file(staging: Path, source: str, destination: str) -> None:
+    target = staging / destination
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / source, target)
 
 
 def main() -> None:
-    if STAGING.exists():
-        shutil.rmtree(STAGING)
-    STAGING.mkdir()
-    copy_file("README.md", "index.md")
-    index = STAGING / "index.md"
-    text = index.read_text()
-    for name in ("examples/run_all.sh", "CONTRIBUTING.md", "SECURITY.md"):
-        text = text.replace(
-            f"]({name})",
-            f"](https://github.com/SuperInstance/vera/blob/main/{name})",
+    # A local temporary directory avoids intermittent directory-listing behavior
+    # on mounted workspace filesystems during MkDocs discovery.
+    with tempfile.TemporaryDirectory(prefix="vera-docs-") as temporary:
+        staging = Path(temporary) / "docs"
+        staging.mkdir()
+        copy_file(staging, "README.md", "index.md")
+        index = staging / "index.md"
+        text = index.read_text()
+        for name in ("examples/run_all.sh", "CONTRIBUTING.md", "SECURITY.md"):
+            text = text.replace(
+                f"]({name})",
+                f"](https://github.com/SuperInstance/vera/blob/main/{name})",
+            )
+        index.write_text(text)
+        for directory in ("docs", "tutorials"):
+            shutil.copytree(ROOT / directory, staging / directory)
+        copy_file(staging, "examples/README.md", "examples/index.md")
+        copy_file(staging, "examples/run_all.sh", "examples/run_all.sh")
+        copy_file(staging, "policy_lab/README.md", "policy_lab/index.md")
+        copy_file(staging, "CONTRIBUTING.md", "CONTRIBUTING.md")
+        copy_file(staging, "SECURITY.md", "SECURITY.md")
+
+        config = load_config(
+            config_file=str(ROOT / "mkdocs.yml"),
+            docs_dir=str(staging),
+            site_dir=str(ROOT / "site"),
+            strict=True,
         )
-    index.write_text(text)
-    for directory in ("docs", "tutorials"): 
-        shutil.copytree(ROOT / directory, STAGING / directory)
-    copy_file("examples/README.md", "examples/index.md")
-    copy_file("examples/run_all.sh", "examples/run_all.sh")
-    copy_file("policy_lab/README.md", "policy_lab/index.md")
-    copy_file("CONTRIBUTING.md", "CONTRIBUTING.md")
-    copy_file("SECURITY.md", "SECURITY.md")
-    try:
-        subprocess.run(
-            [sys.executable, "-m", "mkdocs", "build", "--strict", "--site-dir", "site"],
-            cwd=ROOT,
-            check=True,
-        )
-    finally:
-        shutil.rmtree(STAGING)
+        build(config)
 
 
 if __name__ == "__main__":

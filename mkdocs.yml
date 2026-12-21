@@ -28,6 +28,8 @@ nav:
       - 10 — Domain adapter: tutorials/10-domain-adapter.md
   - Operations:
       - Deployment and releases: docs/DEPLOYMENT.md
+      - crates.io publication: docs/CRATES_IO_PUBLISHING.md
+      - Credentialed release-agent prompt: docs/CRATES_IO_AGENT_PROMPT.md
       - Public playtesting: docs/PUBLIC_TESTING.md
       - Examples: examples/index.md
       - Policy lab: policy_lab/index.md
