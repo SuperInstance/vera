@@ -42,6 +42,22 @@ It does not provide:
 
 If no threshold meets the requirement, calibration returns `None`. Any capsule or operating-domain change invalidates the certificate unless a separately reviewed analysis establishes otherwise.
 
+### Stratified certificates
+
+The stratified laboratory function divides global `delta` equally across named groups and applies the fixed-grid union bound within each group. Under i.i.d. bounded samples within each named population, the union bound simultaneously covers every selected group threshold with probability at least `1 - delta`; cross-group independence is not required.
+
+Every group must meet the same `alpha`. One infeasible group invalidates the entire certificate, and `threshold_for` returns `None` for an unknown group. This prevents an unsafe minority from being hidden by pooled calibration, but it does not create per-task conditional risk, coverage for unseen/intersectional groups, or validity under shift. Equal `delta` allocation is a transparent baseline, not a utility-optimal allocation.
+
+## Trajectory audits and regression replay
+
+A trajectory audit establishes only deterministic predicates over the supplied retained events and contract. `pass` requires no blocking violation and, for a final audit, a terminal last event. `incomplete` is not a pass. Live-prefix audits explicitly allow a non-terminal prefix.
+
+The first violation is the earliest detected contract violation by retained sequence, not necessarily the causal root of an incident or a validated rollback point. Malformed ordering is rejected rather than silently sorted.
+
+These audits do not establish capture completeness, event authenticity, approval legitimacy, semantic intent, contract completeness, real-world safety, or prevention of side effects before execution. Sampled telemetry cannot support a complete final audit without separate completeness evidence.
+
+Freezing a regression retains only contract-referenced payload fields and fails if projection changes status or first violation. Replay compares status, first violation rule, and projected trace hash. This provides deterministic regression comparison, not anonymization, signer authentication, original model/tool re-execution, or proof that the contract covers all important failures. Contract literals and retained identifiers may still be sensitive.
+
 ## Off-policy evaluation
 
 The Python lab implements target-policy mean-loss estimators.

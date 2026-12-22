@@ -84,3 +84,5 @@ Add `Assumption` records for unit and sensor-freshness requirements, then add an
 ## Completion check
 
 You should now be able to explain the difference between generating a candidate, proving a predicate, calibrating mean loss, authenticating evidence, replaying a decision, and establishing a domain safety case.
+
+Next: `11-trajectory-regressions.md`.

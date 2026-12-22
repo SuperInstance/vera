@@ -80,7 +80,7 @@ PYTHONPATH=policy_lab/src python3 -m vera_policy.tutorials
 Observed absolute error with seed 42:
 
 | Samples | DM | IPS | DR |
-|---:|---:|---:|---:|
+|---:|---:|---:|---|
 | 1,000 | 0.000917 | 0.022155 | 0.018983 |
 | 5,000 | 0.000160 | 0.013100 | 0.002648 |
 | 20,000 | 0.000076 | 0.004861 | 0.006781 |
@@ -144,9 +144,21 @@ The refined local tree passed formatting, strict Clippy, 18 Rust tests, 9 Python
 
 Registry diagnostics deliberately stopped short of publication. Package file-list inspection passed for all five crates. The dependency-free core package assembled with 12 files, but dependent package assembly stopped because `vera-core = "^0.2.0"` resolved only to the unrelated registry project's `0.3.0`. This confirmed that path builds and package-list inspection are not substitutes for ordered registry dry runs. License, package names, publication enablement, and permanent publication remain separate owner-authorized decisions.
 
+## Trajectory and stratified-risk research preview — 2026-12-23
+
+The runtime-assurance additions were exercised on x86_64 Linux with Rust 1.85.0, Python 3.12.12, NumPy 2.2.5, jsonschema 4.25.1, and MkDocs 1.6.1. No production agent, cloud exporter, physical system, or learned anomaly detector was used.
+
+The trajectory playtests covered a safe complete trace, missing and mismatched correlated approvals, verification before acceptance, retry ceilings, contiguous forbidden sequences, warnings, malformed order, duplicate IDs, deadlines, activity after terminal, empty and non-terminal prefixes, tampered expectations, and nested payload projection. The safe audit passed. The missing-approval audit exited 1 at `incident-2` with `approval-before-external-write`; freezing omitted the synthetic prompt, dummy credential, and unrelated tool output; replay reproduced the expected failure and projected trace hash.
+
+The statistical playtests constructed separate routine and external-write groups, which received thresholds 1.0 and 0.5 with 0.05 allocated to each group. A second synthetic example containing 10,000 safe rows and 100 unsafe minority rows passed pooled calibration at upper mean loss 0.02057757012443514 but correctly returned no stratified certificate. Unknown groups returned no threshold. These are executable mechanics tests, not field calibration results.
+
+Review corrected several concrete issues before acceptance: an invalid test fixture that accidentally violated event ordering, deadline localization now identifies the first crossing event, empty live prefixes remain incomplete, scalar/multidimensional calibration inputs are rejected, and parent/child projection overlaps fail rather than retaining excess payload.
+
+Final validation passed formatting, strict Clippy, 18 Rust tests, 24 Python tests, all 11 scenarios, all executable examples and expected-negative checks, nine schema/document pairs, local links in 31 Markdown documents, and a strict documentation build producing 32 HTML pages.
+
 ## Final verification method
 
-The release process runs formatting, strict Clippy, all Rust and Python tests, all scenarios, repeated demo append, trusted-key verification, replay, forced rejection, expected-negative ledger checks, schema/example parsing, package-content inspection, dependency-free package assembly, strict documentation builds, and archive integrity verification.
+The release process runs formatting, strict Clippy, all Rust and Python tests, all scenarios, repeated demo append, trusted-key verification, replay, forced rejection, expected-negative ledger and trajectory checks, schema/example parsing, package-content inspection, dependency-free package assembly, strict documentation builds, and archive integrity verification.
 
 ## Documentation rule
 

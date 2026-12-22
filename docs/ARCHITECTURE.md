@@ -44,6 +44,22 @@ The current objective is predicted loss plus weighted latency, energy, cloud cos
 
 `vera-ledger` stores complete decision records in a sequence-numbered hash chain. Signed checkpoints allow an independent verifier to detect retained-history modification, extension, or truncation relative to that checkpoint.
 
+The Python research preview adds a complementary trajectory-audit path:
+
+```text
+ordered adapter events + trajectory contract
+                    |
+                    v
+       deterministic audit -> pass / fail / incomplete
+                    |
+                    +-> first violating rule and event
+                    |
+                    v
+ contract-referenced payload projection -> frozen CI regression
+```
+
+This layer checks procedural predicates across events rather than artifact predicates alone. It does not establish capture completeness, intercept tool side effects, or authenticate the trace. See `TRAJECTORIES.md` and `OPENTELEMETRY.md`.
+
 ### Adaptation plane
 
 Capsules have explicit types and states:
@@ -74,6 +90,8 @@ Loads carry a generation number. Leases prevent eviction during use. This is a c
 2. **Verifier replay:** deterministic recheck under an explicitly controlled adapter environment.
 3. **Inference re-execution:** outside Stage A; fresh GPU execution must not be called bit-exact without runtime-specific evidence.
 4. **Physical reconstruction:** forensic interpretation, not recreation of an unexecuted physical counterfactual.
+
+Trajectory-regression replay is a deterministic contract recheck over frozen projected events. It compares audit status, first violation rule, and trace hash; it is neither decision replay nor re-execution of the original model and tools.
 
 ## Domain integration
 

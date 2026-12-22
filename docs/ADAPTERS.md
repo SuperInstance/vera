@@ -33,3 +33,11 @@ Provide an independent reflex/safety controller with bounded execution, prealloc
 ## Learning adapter
 
 Keep training offline. Preserve evidence origins and capsule versions in datasets, use held-out evaluation and fresh calibration, deploy through shadow/canary states, and retain immediate rollback. Do not train directly on unreviewed cloud judgments presented as physical truth.
+
+## Trajectory enforcement adapter
+
+Define a versioned event vocabulary, authoritative sequence source, timestamp semantics, correlation identifiers, capture-completeness evidence, and action-path interception where prevention is required. The Python auditor can evaluate a prefix or retained trace, but a production side-effect guard must evaluate before the action and have an independently tested fail-closed path. Treat first contract violation as triage evidence until its relationship to safe rollback is validated.
+
+## Telemetry and calibration adapter
+
+Pin OpenTelemetry instrumentation and GenAI convention versions, test golden spans, disable content capture by default, and mark sampled traces incomplete for final audits. For stratified calibration, define groups before outcome inspection, preserve group labels and sample sizes, recalibrate after assessed shift, and fail closed for unknown groups. See `OPENTELEMETRY.md` and `GUARANTEES.md`.

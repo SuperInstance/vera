@@ -13,8 +13,11 @@ nav:
   - Architecture:
       - Overview: docs/ARCHITECTURE.md
       - Guarantee boundaries: docs/GUARANTEES.md
+      - Trajectory contracts: docs/TRAJECTORIES.md
+      - OpenTelemetry interoperability: docs/OPENTELEMETRY.md
       - Security: docs/SECURITY.md
       - Production adapters: docs/ADAPTERS.md
+      - Research snapshot 2026: docs/RESEARCH_2026.md
   - Tutorials:
       - 01 — Scoped artifacts: tutorials/01-first-verified-artifact.md
       - 02 — Rejection and fallback: tutorials/02-rejection-and-fallback.md
@@ -26,6 +29,8 @@ nav:
       - 08 — Risk calibration: tutorials/08-risk-calibration.md
       - 09 — Resource governor: tutorials/09-resource-governor.md
       - 10 — Domain adapter: tutorials/10-domain-adapter.md
+      - 11 — Trajectory regressions: tutorials/11-trajectory-regressions.md
+      - 12 — Stratified risk: tutorials/12-stratified-risk.md
   - Operations:
       - Deployment and releases: docs/DEPLOYMENT.md
       - crates.io publication: docs/CRATES_IO_PUBLISHING.md

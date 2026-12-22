@@ -10,6 +10,10 @@ All notable changes to the VERA reference toolkit are recorded here. Versions fo
 
 ### Added
 
+- Deterministic trajectory contracts for prerequisites, correlated approvals, retry ceilings, forbidden sequences, deadlines, and terminal state, with first-violation localization and explicit incomplete-trace handling.
+- `vera-trace` audit, privacy-minimizing incident freeze, and deterministic regression replay commands, plus strict trajectory schemas and safe/incident fixtures.
+- Stratified mean-risk calibration with simultaneous named-group budgets, whole-certificate failure when any group is infeasible, and no pooled threshold for unknown groups.
+- Executable trajectory and stratified-risk tutorials, a dated runtime-assurance research snapshot, and version-pinned OpenTelemetry interoperability guidance.
 - Crate-specific READMEs, scoped package descriptions, repository metadata, keywords, categories, and explicit versions for internal path dependencies.
 - A crates.io readiness guide and a security-conscious handoff prompt for a credentialed release agent.
 - GitHub issue and pull-request templates, CODEOWNERS, and dependency-update configuration.

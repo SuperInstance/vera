@@ -16,6 +16,7 @@ The reference design assumes generators, retrieval content, cloud responses, and
 - Apply size limits, deadlines, cancellation, and output validation to every external call.
 - Redact and minimize cloud-bound evidence according to contract policy.
 - Treat synthetic teacher cases as unverified candidates until independently checked.
+- Put a reviewed enforcement adapter in the action path when a rule must prevent side effects; the trajectory audit preview alone is not an interceptor.
 
 ## Checkpoint self-consistency versus authenticity
 
@@ -37,9 +38,15 @@ Verification is a separate trust domain. Do not bundle automatic verifier modifi
 
 Decision-record ingestion now recomputes assurance reports against their contract and candidate. This prevents inconsistent internal acceptance or claims, but it does not prove that a malicious generator produced useful evidence in the first place. Authenticate producers and protect execution environments.
 
+## Trajectory and regression data
+
+Trajectory checks cannot detect events omitted from the retained trace. Protect capture completeness and ordering, mark sampled or uncertain telemetry incomplete, and never sort malformed events into a passing sequence. Review event-schema changes as assurance-policy changes.
+
+Regression freezing minimizes payload fields but does not anonymize identifiers, timestamps, hashes, or contract literals. Review real incident cases before export or publication. Replay hashes provide tamper comparison, not trusted provenance; use authenticated ledger evidence where required.
+
 ## Statistical misuse
 
-Do not expose an unversioned risk number to an operator. A certificate must name its population and evidence origin. If the certificate is absent, stale, or for another capsule, the fail-closed path is required. Simulation and synthetic labels must remain identifiable throughout training and incident review.
+Do not expose an unversioned risk number to an operator. A certificate must name its population and evidence origin. If the certificate is absent, stale, or for another capsule, the fail-closed path is required. A stratified certificate must not lend a threshold to an unknown group, and one failed group cannot be removed to manufacture a passing result. Simulation and synthetic labels must remain identifiable throughout training and incident review.
 
 ## Supply chain
 
