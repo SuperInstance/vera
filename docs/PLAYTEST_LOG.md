@@ -80,7 +80,7 @@ PYTHONPATH=policy_lab/src python3 -m vera_policy.tutorials
 Observed absolute error with seed 42:
 
 | Samples | DM | IPS | DR |
-|---:|---:|---:|---|
+|---:|---:|---:|---:|
 | 1,000 | 0.000917 | 0.022155 | 0.018983 |
 | 5,000 | 0.000160 | 0.013100 | 0.002648 |
 | 20,000 | 0.000076 | 0.004861 | 0.006781 |
