@@ -831,10 +831,11 @@ See `docs/ADAPTERS.md` for the complete adapter list.
 Read the rejection list. Common causes:
 
 - predicted latency exceeds the deadline;
-- cloud execution under `forbidden` or `async_only`;
-- unknown energy when an energy limit is present;
-- memory above the memory limit;
-- a missing, mismatched, or excessive risk certificate.
+- a cloud plan is forbidden;
+- a required prediction is missing;
+- a risk certificate is absent;
+- certificate capsule or risk class does not match;
+- upper mean loss exceeds the contract ceiling.
 
 Do not fix this by removing the contract constraint unless the task owner has intentionally changed the requirement.
 
