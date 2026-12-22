@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.26"]
 [project.scripts]
 vera-policy-sim = "vera_policy.simulate:main"
 vera-policy-tutorials = "vera_policy.tutorials:main"
+vera-trace = "vera_policy.trajectory:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
