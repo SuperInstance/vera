@@ -1,0 +1,38 @@
+{
+  "schema_version": "vera.environment-inventory.v1",
+  "environment_label": "example-synthetic",
+  "collected_at_utc": "2026-12-23T00:00:00Z",
+  "platform": {
+    "system": "ExampleOS",
+    "release": "1.0",
+    "machine": "example64",
+    "python_implementation": "CPython",
+    "os_release_id": "example",
+    "os_release_version_id": "1.0"
+  },
+  "python": {
+    "version": "3.12.0",
+    "executable_name": "python3"
+  },
+  "repository": {
+    "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+    "dirty": false
+  },
+  "tools": {
+    "cargo": {
+      "present": true,
+      "version": "cargo 1.85.0 (synthetic example)"
+    }
+  },
+  "capabilities": {
+    "is_wsl": false,
+    "is_jetson": false,
+    "jetson_model": null,
+    "systemd_running": false,
+    "cpu_count": 4,
+    "memory_bytes": 8589934592
+  },
+  "collection_notes": [
+    "Synthetic schema fixture; not a physical host observation."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinstance.github.io/vera/schemas/environment-inventory.schema.json",
+  "title": "VERA environment inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "environment_label", "collected_at_utc", "platform", "python", "repository", "tools", "capabilities", "collection_notes"],
+  "properties": {
+    "schema_version": {"const": "vera.environment-inventory.v1"},
+    "environment_label": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "collected_at_utc": {"type": "string", "format": "date-time"},
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "release", "machine", "python_implementation", "os_release_id", "os_release_version_id"],
+      "properties": {
+        "system": {"type": "string", "maxLength": 80},
+        "release": {"type": "string", "maxLength": 160},
+        "machine": {"type": "string", "maxLength": 80},
+        "python_implementation": {"type": "string", "maxLength": 80},
+        "os_release_id": {"type": ["string", "null"], "maxLength": 120},
+        "os_release_version_id": {"type": ["string", "null"], "maxLength": 120}
+      }
+    },
+    "python": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "executable_name"],
+      "properties": {
+        "version": {"type": "string", "maxLength": 80},
+        "executable_name": {"type": "string", "maxLength": 200}
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit_sha", "dirty"],
+      "properties": {
+        "commit_sha": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+        "dirty": {"type": ["boolean", "null"]}
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["present", "version"],
+        "properties": {
+          "present": {"type": "boolean"},
+          "version": {"type": ["string", "null"], "maxLength": 300}
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["is_wsl", "is_jetson", "jetson_model", "systemd_running", "cpu_count", "memory_bytes"],
+      "properties": {
+        "is_wsl": {"type": "boolean"},
+        "is_jetson": {"type": "boolean"},
+        "jetson_model": {"type": ["string", "null"], "maxLength": 200},
+        "systemd_running": {"type": "boolean"},
+        "cpu_count": {"type": ["integer", "null"], "minimum": 1},
+        "memory_bytes": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "collection_notes": {"type": "array", "items": {"type": "string", "maxLength": 500}, "maxItems": 20}
+  }
+}

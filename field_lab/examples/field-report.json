@@ -1,0 +1,63 @@
+{
+  "catalog_version": 1,
+  "claims": [],
+  "commands": [],
+  "environment_platform": "generic",
+  "environment_inventory": {
+    "capabilities": {
+      "cpu_count": 4,
+      "is_jetson": false,
+      "is_wsl": false,
+      "jetson_model": null,
+      "memory_bytes": 8589934592,
+      "systemd_running": false
+    },
+    "collected_at_utc": "2026-12-23T00:00:00Z",
+    "collection_notes": [
+      "Synthetic schema fixture; not a physical host observation."
+    ],
+    "environment_label": "example-synthetic",
+    "platform": {
+      "machine": "example64",
+      "os_release_id": "example",
+      "os_release_version_id": "1.0",
+      "python_implementation": "CPython",
+      "release": "1.0",
+      "system": "ExampleOS"
+    },
+    "python": {
+      "executable_name": "python3",
+      "version": "3.12.0"
+    },
+    "repository": {
+      "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+      "dirty": false
+    },
+    "schema_version": "vera.environment-inventory.v1",
+    "tools": {
+      "cargo": {
+        "present": true,
+        "version": "cargo 1.85.0 (synthetic example)"
+      }
+    }
+  },
+  "environment_inventory_sha256": "sha256:eaf8a64e1bbe131f22871976e938f7a6790c2e69868a906728406d4d498a1fb8",
+  "evidence_origin": "synthetic",
+  "experiment_id": "environment.inventory",
+  "finished_at_utc": "2026-12-23T00:00:01Z",
+  "limitations": [
+    "Synthetic data demonstrates document shape only and is not environment, production, or safety evidence."
+  ],
+  "next_actions": [
+    "Run environment.inventory on a real host and submit a new append-only report."
+  ],
+  "observations": {
+    "note": "Synthetic schema fixture only; no experiment was executed on a physical host."
+  },
+  "report_id": "example-synthetic-environment-inventory-001",
+  "repository_commit": "0123456789abcdef0123456789abcdef01234567",
+  "repository_dirty": false,
+  "schema_version": "vera.field-report.v1",
+  "started_at_utc": "2026-12-23T00:00:00Z",
+  "status": "pass"
+}
