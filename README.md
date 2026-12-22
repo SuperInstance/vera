@@ -33,13 +33,15 @@ If you only need ordinary model inference without acceptance evidence, resource 
 | See accepted and rejected execution in five minutes | [Five-minute quick start](#five-minute-quick-start) |
 | Install the `vera` CLI from source | [Install the CLI](#install-the-cli) |
 | Evaluate routing policies with DM, IPS, or DR | [Python policy laboratory](#python-policy-laboratory) and [Tutorial 07](tutorials/07-off-policy-evaluation.md) |
+| Audit tool-use order and replay an incident | [Tutorial 11](tutorials/11-trajectory-regressions.md) and [Trajectory contracts](docs/TRAJECTORIES.md) |
+| Calibrate named populations without pooled hiding | [Tutorial 12](tutorials/12-stratified-risk.md) |
 | Understand the architecture and trust boundaries | [Architecture](docs/ARCHITECTURE.md) and [Security notes](docs/SECURITY.md) |
 | Integrate a real verifier or generator | [Tutorial 10](tutorials/10-domain-adapter.md) and [Adapter guide](docs/ADAPTERS.md) |
 | Run every positive and negative example | [`examples/run_all.sh`](examples/run_all.sh) |
 
 VERA is not a claim that a model is trustworthy. It makes six questions explicit: What outcome is required? What evidence is sufficient for this risk class? Which feasible execution option is worth its cost? What exactly was checked, assumed, and observed? Can the decision be replayed and the evidence authenticated? How can the system improve without weakening its own safeguards?
 
-The repository contains a working Rust workspace, a Python policy laboratory, an eleven-scenario executable architecture tour, positive and negative examples, ten tutorials, JSON Schemas, and a documented playtesting process. CI/CD and deployment workflows are prepared but require separate activation; their observed status is tracked in [Public acceptance testing](docs/PUBLIC_TESTING.md).
+The repository contains a working Rust workspace, a Python policy laboratory, an eleven-scenario executable architecture tour, trajectory audits and incident regressions, positive and negative examples, twelve tutorials, JSON Schemas, and a documented playtesting process. CI/CD and deployment workflows are prepared but require separate activation; their observed status is tracked in [Public acceptance testing](docs/PUBLIC_TESTING.md).
 
 ## Contents
 
@@ -112,7 +114,10 @@ This gives the repository two complementary goals:
 - Effective sample size and explicitly biased capped importance weights.
 - Support-preserving information-directed audit allocation.
 - Bounded mean-loss calibration with a union-bound Hoeffding uncertainty margin.
+- Stratified calibration with simultaneous per-group budgets and fail-closed unknown groups.
 - Version-bound calibration certificates and fail-closed `None` results.
+- Deterministic trajectory contracts with first-violation localization.
+- Privacy-minimizing incident-to-regression freeze and replay commands.
 - Average-budget virtual queues.
 - Reproducible experiments for estimator convergence, finite-sample calibration, audit allocation, and overload recovery.
 
@@ -122,8 +127,9 @@ This gives the repository two complementary goals:
 - A forced-rejection demo.
 - Eleven named architecture and failure-mode scenarios.
 - Non-destructive ledger tampering and truncation fixtures.
+- Safe and expected-failing trajectory audits plus deterministic regression replay.
 - Trusted-key verification and decision replay commands.
-- Ten tutorials grounded in commands that were actually run.
+- Twelve tutorials grounded in commands that were actually run.
 - A playtest log documenting discoveries, corrections, and limitations.
 
 ## What VERA deliberately does not claim
@@ -136,7 +142,8 @@ This repository does **not** claim to provide:
 - A hard-real-time scheduler or worst-case execution-time proof.
 - Physical robot, marine, vehicle, or industrial safety.
 - Complete semantic correctness from deterministic validation.
-- Per-task conditional safety from population calibration.
+- Per-task conditional safety or certification of unseen groups from population calibration.
+- Complete capture, semantic intent, or pre-action side-effect prevention from trajectory audits.
 - Unbiased learning under arbitrary missing support or distribution shift.
 - Physical counterfactuals from simulated or model-judged outcomes.
 - Universal bit-for-bit GPU or physical-world replay.
@@ -226,7 +233,7 @@ Observed result: `accepted` is `false`, and the mandatory `exact_json` check is 
 bash examples/run_all.sh
 ```
 
-This runs positive paths, replay, trusted-key verification, statistical experiments, and expected-negative tamper/truncation checks in a temporary directory.
+This runs positive paths, decision and trajectory replay, trusted-key verification, statistical and stratified-risk experiments, and expected-negative tamper/truncation/missing-approval checks in a temporary directory.
 
 ## Install the CLI
 
@@ -267,8 +274,10 @@ The tutorials build on each other, but each also identifies its own guarantee bo
 | 8 | `tutorials/08-risk-calibration.md` | Finite-sample mean loss versus per-task safety |
 | 9 | `tutorials/09-resource-governor.md` | Average budgets versus hard deadlines |
 | 10 | `tutorials/10-domain-adapter.md` | Building an honestly scoped domain verifier |
+| 11 | `tutorials/11-trajectory-regressions.md` | Procedural audits, first violations, and incident-to-CI replay |
+| 12 | `tutorials/12-stratified-risk.md` | Separate group thresholds and fail-closed unknown populations |
 
-For the development evidence behind the tutorials, read `docs/PLAYTEST_LOG.md`.
+For the development evidence behind the tutorials, read `docs/PLAYTEST_LOG.md`. For the external work that motivated the trajectory and stratified-risk additions, read `docs/RESEARCH_2026.md`.
 
 ## The core mental model
 
@@ -493,6 +502,14 @@ Under i.i.d. samples and bounded loss, it provides a high-probability statement 
 
 It does not provide per-task conditional risk, arbitrary-shift coverage, or certification after an unassessed capsule change. If no threshold qualifies, calibration returns `None` and the high-risk plan remains infeasible.
 
+For named populations, stratified calibration divides global `delta` across groups and requires every group to meet `alpha`. One infeasible group invalidates the whole certificate; an unknown group receives no threshold rather than inheriting a pooled one. See [Tutorial 12](tutorials/12-stratified-risk.md).
+
+### What trajectory audits provide
+
+The Python research preview checks explicit procedural predicates over retained events: prerequisites, correlated approvals, retry ceilings, forbidden contiguous sequences, deadlines, and terminal state. It reports `pass`, `fail`, or `incomplete` and localizes the first contract violation.
+
+An incident can be frozen with only contract-referenced payload fields and replayed in CI. This does not prove complete capture, approval legitimacy, semantic intent, or pre-action safety. See [Trajectory contracts](docs/TRAJECTORIES.md) and [Tutorial 11](tutorials/11-trajectory-regressions.md).
+
 ### Why capsules invalidate certificates
 
 A capsule can change model behavior, retrieval content, verifier behavior, or resource use. Those changes can alter both accepted artifacts and loss frequencies. Certificates therefore bind to `capsule_hash`, risk class, calibration-set hash, method, and sample size.
@@ -666,6 +683,11 @@ cd policy_lab
 python3 -m pip install -e .
 vera-policy-sim --samples 20000
 vera-policy-tutorials
+vera-trace audit \
+  --contract ../examples/trajectories/workspace-contract.json \
+  --trace ../examples/trajectories/safe-trace.json
+vera-trace replay \
+  --case ../examples/trajectories/missing-approval-regression.json
 ```
 
 For a dependency-light checkout, the `PYTHONPATH` commands require only NumPy and the standard library.
@@ -690,21 +712,25 @@ crates/
   vera-runtime/                Execution, residency, capsules, mock adapters
   vera-cli/                    Demo, scenarios, verification, replay
 policy_lab/
-  src/vera_policy/             Estimators, calibration, audits, queues, demos
-  tests/                       Statistical and validation tests
+  src/vera_policy/             Estimators, calibration, trajectories, audits, queues
+  tests/                       Statistical, trajectory, and validation tests
   README.md                    Lab-specific guide
-schemas/                       JSON Schema for external contract/capsule producers
+schemas/                       JSON Schema for external evidence producers
 examples/
-  contracts/                   Low-risk and high-risk contracts
+  contracts/                   Low-risk and high-risk outcome contracts
   plans/                       Certified, uncertified, and cloud plan fixtures
-  risk-certificates/           Clearly labeled synthetic certificate
+  risk-certificates/           Synthetic certificate and stratified-risk demo
+  trajectories/                Contract, safe/incident traces, frozen regression
   capsules/                    Capability and verifier-change examples
   ledger/                      Non-destructive mutation fixture generator
   run_all.sh                   Complete executable example collection
-tutorials/                     Ten guided lessons
+tutorials/                     Twelve guided lessons
 docs/
   ARCHITECTURE.md              Component and plane responsibilities
   GUARANTEES.md                Normative claim boundaries
+  TRAJECTORIES.md              Procedural rules and incident-regression semantics
+  OPENTELEMETRY.md             Telemetry mapping, versioning, and privacy
+  RESEARCH_2026.md             Dated research decisions and future gates
   SECURITY.md                  Threat model and deployment controls
   ADAPTERS.md                  Production integration boundaries
   PLAYTEST_LOG.md              Commands, observations, discoveries, fixes
@@ -736,9 +762,10 @@ The repository uses several complementary levels:
 1. **Unit tests** for canonical encoding, validation, risk matching, estimator identities, and lifecycle transitions.
 2. **Executable scenarios** for cross-crate behavior and named failure modes.
 3. **End-to-end CLI checks** for files, signatures, replay, and repeated append.
-4. **Expected-negative checks** for tampering, truncation, invalid artifacts, missing certificates, and infeasible plans.
-5. **Reproducible numerical experiments** for interpreting statistical behavior.
-6. **Schema checks** for documented external fixtures.
+4. **Expected-negative checks** for tampering, truncation, invalid artifacts, missing certificates, missing approvals, malformed traces, and infeasible plans.
+5. **Reproducible numerical experiments** for interpreting pooled and stratified statistical behavior.
+6. **Schema checks** for documented external fixtures, including linked trajectory schemas.
+7. **Regression replay checks** for deterministic incident status, first violation, trace hash, and payload minimization.
 
 The playtest log records actual outcomes and environment details. It distinguishes tests performed on the development host from hardware evidence not yet collected.
 
@@ -804,11 +831,10 @@ See `docs/ADAPTERS.md` for the complete adapter list.
 Read the rejection list. Common causes:
 
 - predicted latency exceeds the deadline;
-- a cloud plan is forbidden;
-- a required prediction is missing;
-- a risk certificate is absent;
-- certificate capsule or risk class does not match;
-- upper mean loss exceeds the contract ceiling.
+- cloud execution under `forbidden` or `async_only`;
+- unknown energy when an energy limit is present;
+- memory above the memory limit;
+- a missing, mismatched, or excessive risk certificate.
 
 Do not fix this by removing the contract constraint unless the task owner has intentionally changed the requirement.
 
@@ -866,7 +892,15 @@ Only for the verifier's declared predicate and assumptions. It does not establis
 
 ### Does a risk certificate say this individual task is safe?
 
-No. The included calibration concerns mean unsafe acceptance on a named population. Individual conditional risk requires additional assumptions and evidence.
+No. The included calibration concerns mean unsafe acceptance on a named population. Individual conditional risk requires additional assumptions and evidence. Stratified certificates narrow the named populations; they still do not certify an individual task or an unseen group.
+
+### Does a passing trajectory audit prove an agent behaved safely?
+
+No. It proves only that the retained events satisfy the supplied deterministic contract. Capture completeness, approval legitimacy, semantic correctness, and unlisted hazards require separate evidence. The current preview audits events; it does not intercept side effects.
+
+### Why freeze a failing incident instead of only a passing trace?
+
+A frozen failure is a regression oracle: replay passes when the same status, first violation rule, and projected trace hash remain detectable. The freeze step drops payload fields the contract does not reference, reducing incidental data exposure.
 
 ### Why not explore high-risk actions online?
 
@@ -934,6 +968,9 @@ No. It is intentionally public and reproducible. Replace it through a protected 
 10. Assurance reports are derived and recomputable.
 11. Decision replay, verifier replay, inference re-execution, and physical reconstruction remain distinct.
 12. No statistical, cryptographic, or runtime mechanism is described as guaranteeing more than its stated assumptions support.
+13. Malformed trajectories are rejected rather than silently reordered, and incomplete final traces do not pass.
+14. Incident regressions retain only contract-referenced payload fields by default; minimization is not anonymization.
+15. Named risk strata fail closed individually and unknown strata never inherit a pooled threshold.
 
 ## Development history and license status
 
