@@ -156,6 +156,16 @@ Review corrected several concrete issues before acceptance: an invalid test fixt
 
 Final validation passed formatting, strict Clippy, 18 Rust tests, 24 Python tests, all 11 scenarios, all executable examples and expected-negative checks, nine schema/document pairs, local links in 31 Markdown documents, and a strict documentation build producing 32 HTML pages.
 
+## Production field-lab program — 2026-12-23
+
+The productionization scaffold was exercised on x86_64 Linux with Rust 1.100.1, Python 3.12.12, NumPy 2.2.5, jsonschema 4.25.1, and MkDocs 1.6.1. No Jetson, OCI tenancy, WSL instance, native Windows host, physical actuator, production credential, or cloud resource was used. The platform runbooks are therefore experiment assignments, not observed compatibility or production claims.
+
+The catalog contains 28 experiments, of which seven safe automatic baselines were run through the public `field_lab/run.py` entry point. Inventory, locked Rust tests, Python tests, scenarios, all examples, schema validation, local links, and strict documentation each produced a schema-valid passing report. A separate native-Windows applicability check produced a blocked Bash-example report without executing a command. Synthesis over all seven reports preserved environment scope and recommended four generic adapter experiments plus four new-platform baselines, with no Jetson/OCI/WSL/Windows-specific experiment unlocked by the generic host.
+
+Adversarial orchestration tests caught and corrected direct-script import failure, historical dependency passes unlocking downstream work after a newer failure, and generic results leaking into platform-specific recommendations. The final implementation also rejects duplicate report IDs, ambiguous environment-label platform changes, missing dependencies, and unsupported platform execution while retaining fail/blocked evidence. Privacy tests verify that selected environment-variable values are not collected.
+
+Final integrated validation passed formatting, strict Clippy, 18 Rust tests, 24 policy-lab Python tests, 13 field-lab tests, all 11 scenarios, all executable examples and expected-negative checks, 12 schema/document pairs, local links in 42 Markdown documents, and a strict documentation build producing 40 HTML pages. `git diff --check` passed. These results establish the field-lab mechanics on one development host only; every platform-specific production question remains open until its corresponding field evidence exists.
+
 ## Final verification method
 
 The release process runs formatting, strict Clippy, all Rust and Python tests, all scenarios, repeated demo append, trusted-key verification, replay, forced rejection, expected-negative ledger and trajectory checks, schema/example parsing, package-content inspection, dependency-free package assembly, strict documentation builds, and archive integrity verification.

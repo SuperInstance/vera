@@ -1,4 +1,4 @@
-.PHONY: test rust-test python-test demo examples scenarios fmt lint
+.PHONY: test rust-test python-test field-test demo examples scenarios fmt lint
 
 test: rust-test python-test
 
@@ -7,6 +7,10 @@ rust-test:
 
 python-test:
 	PYTHONPATH=policy_lab/src python3 -m unittest discover -s policy_lab/tests -v
+	python3 -m unittest discover -s field_lab/tests -v
+
+field-test:
+	python3 -m unittest discover -s field_lab/tests -v
 
 demo:
 	cargo run -p vera-cli -- demo

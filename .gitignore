@@ -10,3 +10,5 @@ __pycache__/
 .DS_Store
 .docs-src/
 /site/
+/field_lab/runs/
+/field_lab/knowledge/

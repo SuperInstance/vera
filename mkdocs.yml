@@ -18,6 +18,15 @@ nav:
       - Security: docs/SECURITY.md
       - Production adapters: docs/ADAPTERS.md
       - Research snapshot 2026: docs/RESEARCH_2026.md
+  - Production program:
+      - Maturity gates and workstreams: docs/PRODUCTION.md
+      - Field lab and agent protocol: docs/field-lab/README.md
+      - Experiment design: docs/field-lab/EXPERIMENTS.md
+      - Jetson AGX Thor: docs/field-lab/JETSON_THOR.md
+      - Oracle Cloud Infrastructure: docs/field-lab/ORACLE_OCI.md
+      - WSL: docs/field-lab/WSL.md
+      - Native Windows: docs/field-lab/WINDOWS.md
+      - New environments: docs/field-lab/NEW_ENVIRONMENT.md
   - Tutorials:
       - 01 — Scoped artifacts: tutorials/01-first-verified-artifact.md
       - 02 — Rejection and fallback: tutorials/02-rejection-and-fallback.md

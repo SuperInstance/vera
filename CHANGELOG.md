@@ -18,6 +18,8 @@ All notable changes to the VERA reference toolkit are recorded here. Versions fo
 - A crates.io readiness guide and a security-conscious handoff prompt for a credentialed release agent.
 - GitHub issue and pull-request templates, CODEOWNERS, and dependency-update configuration.
 - A fresh anonymous-clone acceptance run and a public-registry name-collision finding.
+- An evidence-gated productionization program with a root coding-agent guide, Jetson Thor/OCI/WSL/Windows runbooks, and a reusable new-environment template.
+- A cross-platform field lab with privacy-minimizing inventories, allowlisted safe experiments, strict schemas, append-only reports, environment-scoped knowledge synthesis, and dependency-aware next actions.
 
 ### Changed
 

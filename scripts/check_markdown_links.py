@@ -22,7 +22,7 @@ def destinations(value: str) -> str:
 def main() -> None:
     failures: list[str] = []
     documents = sorted(ROOT.glob("*.md"))
-    for directory in ("docs", "tutorials", "examples", "policy_lab"):
+    for directory in ("docs", "tutorials", "examples", "policy_lab", "field_lab"):
         documents.extend(sorted((ROOT / directory).rglob("*.md")))
     for document in documents:
         text = document.read_text()

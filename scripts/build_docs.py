@@ -27,7 +27,7 @@ def main() -> None:
         copy_file(staging, "README.md", "index.md")
         index = staging / "index.md"
         text = index.read_text()
-        for name in ("examples/run_all.sh", "CONTRIBUTING.md", "SECURITY.md"):
+        for name in ("examples/run_all.sh", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md"):
             text = text.replace(
                 f"]({name})",
                 f"](https://github.com/SuperInstance/vera/blob/main/{name})",

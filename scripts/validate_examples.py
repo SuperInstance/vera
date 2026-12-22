@@ -19,6 +19,9 @@ PAIRS = [
     ("examples/trajectories/safe-trace.json", "schemas/trajectory-trace.schema.json"),
     ("examples/trajectories/missing-approval-trace.json", "schemas/trajectory-trace.schema.json"),
     ("examples/trajectories/missing-approval-regression.json", "schemas/trajectory-regression.schema.json"),
+    ("field_lab/experiment_catalog.json", "schemas/experiment-catalog.schema.json"),
+    ("field_lab/examples/environment-inventory.json", "schemas/environment-inventory.schema.json"),
+    ("field_lab/examples/field-report.json", "schemas/field-report.schema.json"),
 ]
 
 
