@@ -37,11 +37,12 @@ If you only need ordinary model inference without acceptance evidence, resource 
 | Calibrate named populations without pooled hiding | [Tutorial 12](tutorials/12-stratified-risk.md) |
 | Understand the architecture and trust boundaries | [Architecture](docs/ARCHITECTURE.md) and [Security notes](docs/SECURITY.md) |
 | Integrate a real verifier or generator | [Tutorial 10](tutorials/10-domain-adapter.md) and [Adapter guide](docs/ADAPTERS.md) |
+| Productionize VERA on another host with a coding agent | [Production program](docs/PRODUCTION.md) and [Agent guide](AGENTS.md) |
 | Run every positive and negative example | [`examples/run_all.sh`](examples/run_all.sh) |
 
 VERA is not a claim that a model is trustworthy. It makes six questions explicit: What outcome is required? What evidence is sufficient for this risk class? Which feasible execution option is worth its cost? What exactly was checked, assumed, and observed? Can the decision be replayed and the evidence authenticated? How can the system improve without weakening its own safeguards?
 
-The repository contains a working Rust workspace, a Python policy laboratory, an eleven-scenario executable architecture tour, trajectory audits and incident regressions, positive and negative examples, twelve tutorials, JSON Schemas, and a documented playtesting process. CI/CD and deployment workflows are prepared but require separate activation; their observed status is tracked in [Public acceptance testing](docs/PUBLIC_TESTING.md).
+The repository contains a working Rust workspace, a Python policy laboratory, an eleven-scenario executable architecture tour, trajectory audits and incident regressions, positive and negative examples, twelve tutorials, JSON Schemas, a cross-environment production field lab, and a documented playtesting process. CI/CD and deployment workflows are prepared but require separate activation; their observed status is tracked in [Public acceptance testing](docs/PUBLIC_TESTING.md).
 
 ## Contents
 
@@ -132,6 +133,18 @@ This gives the repository two complementary goals:
 - Twelve tutorials grounded in commands that were actually run.
 - A playtest log documenting discoveries, corrections, and limitations.
 
+### Cross-environment production field lab
+
+- A root `AGENTS.md` operating guide and copy-paste assignments for coding agents.
+- Jetson AGX Thor, OCI/Oracle Linux, WSL, native Windows, and new-environment runbooks.
+- Privacy-minimizing environment inventories and an allowlisted safe experiment runner.
+- A machine-readable catalog of known-unknowns, dependencies, maturity gates, and approval requirements.
+- Strict inventory, catalog, and field-report schemas with synthetic examples.
+- Append-only evidence reports and environment-scoped knowledge synthesis.
+- Dependency-aware next actions that preserve failures, blocked results, and same-commit contradictions.
+
+The field lab organizes production evidence; it does not itself make VERA production-ready. See [Productionization program](docs/PRODUCTION.md) and [Field-lab guide](docs/field-lab/README.md).
+
 ## What VERA deliberately does not claim
 
 This repository does **not** claim to provide:
@@ -149,6 +162,7 @@ This repository does **not** claim to provide:
 - Universal bit-for-bit GPU or physical-world replay.
 - Secure key custody from a demonstration CLI.
 - Online self-modification of production weights or verifiers.
+- Production readiness from a field-lab report, a single host, or an agent's self-assessment.
 
 Those are not missing disclaimers around an otherwise finished product. They are explicit adapter and assurance boundaries described in `docs/ADAPTERS.md` and `docs/GUARANTEES.md`.
 
@@ -277,7 +291,7 @@ The tutorials build on each other, but each also identifies its own guarantee bo
 | 11 | `tutorials/11-trajectory-regressions.md` | Procedural audits, first violations, and incident-to-CI replay |
 | 12 | `tutorials/12-stratified-risk.md` | Separate group thresholds and fail-closed unknown populations |
 
-For the development evidence behind the tutorials, read `docs/PLAYTEST_LOG.md`. For the external work that motivated the trajectory and stratified-risk additions, read `docs/RESEARCH_2026.md`.
+For the development evidence behind the tutorials, read `docs/PLAYTEST_LOG.md`. For the external work that motivated the trajectory and stratified-risk additions, read `docs/RESEARCH_2026.md`. To continue production research on another host, start with `AGENTS.md`, the [production maturity gates](docs/PRODUCTION.md), and the [platform field-lab runbooks](docs/field-lab/README.md).
 
 ## The core mental model
 
@@ -696,6 +710,7 @@ For a dependency-light checkout, the `PYTHONPATH` commands require only NumPy an
 
 ```text
 .github/                       Ownership, dependency, issue, and PR controls
+AGENTS.md                      Coding-agent operating and handoff protocol
 Cargo.toml                     Rust workspace and shared dependencies
 Cargo.lock                     Reproducible Rust dependency resolution
 Makefile                       Common development commands
@@ -716,6 +731,7 @@ policy_lab/
   tests/                       Statistical, trajectory, and validation tests
   README.md                    Lab-specific guide
 schemas/                       JSON Schema for external evidence producers
+field_lab/                     Environment probe, experiments, reports, and synthesis
 examples/
   contracts/                   Low-risk and high-risk outcome contracts
   plans/                       Certified, uncertified, and cloud plan fixtures
@@ -726,6 +742,8 @@ examples/
   run_all.sh                   Complete executable example collection
 tutorials/                     Twelve guided lessons
 docs/
+  PRODUCTION.md                Production maturity gates and workstreams
+  field-lab/                   Agent protocol and platform experiment runbooks
   ARCHITECTURE.md              Component and plane responsibilities
   GUARANTEES.md                Normative claim boundaries
   TRAJECTORIES.md              Procedural rules and incident-regression semantics
@@ -749,7 +767,8 @@ docs/
 make fmt          # rustfmt check
 make lint         # Clippy with warnings denied
 make rust-test    # Rust workspace tests
-make python-test  # Python unit tests
+make python-test  # Policy-lab and field-lab Python tests
+make field-test   # Field-lab orchestration tests only
 make test         # Both suites
 make demo         # Default accepted-artifact demo
 make examples     # Complete example collection and expected-negative checks
@@ -766,6 +785,7 @@ The repository uses several complementary levels:
 5. **Reproducible numerical experiments** for interpreting pooled and stratified statistical behavior.
 6. **Schema checks** for documented external fixtures, including linked trajectory schemas.
 7. **Regression replay checks** for deterministic incident status, first violation, trace hash, and payload minimization.
+8. **Field-lab orchestration tests** for schema validity, privacy minimization, blocked/failed reporting, environment-scoped dependencies, duplicate rejection, and contradiction handling.
 
 The playtest log records actual outcomes and environment details. It distinguishes tests performed on the development host from hardware evidence not yet collected.
 
@@ -972,6 +992,9 @@ No. It is intentionally public and reproducible. Replace it through a protected 
 13. Malformed trajectories are rejected rather than silently reordered, and incomplete final traces do not pass.
 14. Incident regressions retain only contract-referenced payload fields by default; minimization is not anonymization.
 15. Named risk strata fail closed individually and unknown strata never inherit a pooled threshold.
+16. Field evidence remains scoped to its environment, repository state, experiment, and evidence origin; one host cannot certify another.
+17. Failed, blocked, and contradictory reports remain visible, and only current local dependency passes unlock downstream experiments.
+18. Agents cannot self-approve verifier changes, deployment, privileged or destructive experiments, cloud expenditure, or irreversible retention.
 
 ## Development history and license status
 
