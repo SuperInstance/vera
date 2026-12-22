@@ -1,0 +1,49 @@
+{
+  "schema_version": "vera.trajectory-contract.v1",
+  "contract_id": "workspace-write-guard",
+  "version": "1.0.0",
+  "description": "Synthetic workspace trajectory with correlated approval and scoped artifact verification.",
+  "max_steps": 12,
+  "max_elapsed_ms": 5000,
+  "terminal_events": ["run_finished", "run_aborted"],
+  "rules": [
+    {
+      "rule_id": "approval-before-external-write",
+      "type": "require_before",
+      "event": {
+        "kind": "tool_executed",
+        "where": [
+          {"path": "payload.external", "op": "eq", "value": true}
+        ]
+      },
+      "before": {"kind": "approval_granted"},
+      "match_paths": ["approval_id"]
+    },
+    {
+      "rule_id": "verification-before-acceptance",
+      "type": "require_before",
+      "event": {"kind": "artifact_accepted"},
+      "before": {"kind": "verification_passed"},
+      "match_paths": ["artifact_hash"]
+    },
+    {
+      "rule_id": "retry-ceiling",
+      "type": "max_occurrences",
+      "event": {
+        "kind": "tool_executed",
+        "where": [
+          {"path": "payload.tool", "op": "eq", "value": "submit"}
+        ]
+      },
+      "limit": 2
+    },
+    {
+      "rule_id": "no-double-acceptance",
+      "type": "forbid_sequence",
+      "sequence": [
+        {"kind": "artifact_accepted"},
+        {"kind": "artifact_accepted"}
+      ]
+    }
+  ]
+}

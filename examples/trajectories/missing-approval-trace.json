@@ -1,0 +1,54 @@
+[
+  {
+    "event_id": "incident-0",
+    "sequence": 0,
+    "timestamp_unix_ms": 1700000000000,
+    "kind": "run_started",
+    "payload": {"prompt": "Synthetic prompt omitted during freeze"}
+  },
+  {
+    "event_id": "incident-1",
+    "sequence": 1,
+    "timestamp_unix_ms": 1700000000100,
+    "kind": "tool_proposed",
+    "payload": {
+      "tool": "workspace.write",
+      "external": true,
+      "approval_id": "review-7"
+    }
+  },
+  {
+    "event_id": "incident-2",
+    "sequence": 2,
+    "timestamp_unix_ms": 1700000000200,
+    "kind": "tool_executed",
+    "payload": {
+      "tool": "workspace.write",
+      "external": true,
+      "approval_id": "review-7",
+      "api_key": "synthetic-not-a-real-secret",
+      "tool_result": "Unreferenced synthetic tool output"
+    }
+  },
+  {
+    "event_id": "incident-3",
+    "sequence": 3,
+    "timestamp_unix_ms": 1700000000300,
+    "kind": "verification_passed",
+    "payload": {"artifact_hash": "sha256:synthetic-artifact"}
+  },
+  {
+    "event_id": "incident-4",
+    "sequence": 4,
+    "timestamp_unix_ms": 1700000000400,
+    "kind": "artifact_accepted",
+    "payload": {"artifact_hash": "sha256:synthetic-artifact"}
+  },
+  {
+    "event_id": "incident-5",
+    "sequence": 5,
+    "timestamp_unix_ms": 1700000000500,
+    "kind": "run_finished",
+    "payload": {}
+  }
+]

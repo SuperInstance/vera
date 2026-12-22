@@ -1,0 +1,149 @@
+{
+  "schema_version": "vera.trajectory-regression.v1",
+  "case_id": "missing-approval-v1",
+  "contract": {
+    "schema_version": "vera.trajectory-contract.v1",
+    "contract_id": "workspace-write-guard",
+    "version": "1.0.0",
+    "description": "Synthetic workspace trajectory with correlated approval and scoped artifact verification.",
+    "max_steps": 12,
+    "max_elapsed_ms": 5000,
+    "terminal_events": [
+      "run_finished",
+      "run_aborted"
+    ],
+    "rules": [
+      {
+        "rule_id": "approval-before-external-write",
+        "type": "require_before",
+        "event": {
+          "kind": "tool_executed",
+          "where": [
+            {
+              "path": "payload.external",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        "before": {
+          "kind": "approval_granted"
+        },
+        "match_paths": [
+          "approval_id"
+        ]
+      },
+      {
+        "rule_id": "verification-before-acceptance",
+        "type": "require_before",
+        "event": {
+          "kind": "artifact_accepted"
+        },
+        "before": {
+          "kind": "verification_passed"
+        },
+        "match_paths": [
+          "artifact_hash"
+        ]
+      },
+      {
+        "rule_id": "retry-ceiling",
+        "type": "max_occurrences",
+        "event": {
+          "kind": "tool_executed",
+          "where": [
+            {
+              "path": "payload.tool",
+              "op": "eq",
+              "value": "submit"
+            }
+          ]
+        },
+        "limit": 2
+      },
+      {
+        "rule_id": "no-double-acceptance",
+        "type": "forbid_sequence",
+        "sequence": [
+          {
+            "kind": "artifact_accepted"
+          },
+          {
+            "kind": "artifact_accepted"
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event_id": "incident-0",
+      "sequence": 0,
+      "timestamp_unix_ms": 1700000000000,
+      "kind": "run_started",
+      "payload": {}
+    },
+    {
+      "event_id": "incident-1",
+      "sequence": 1,
+      "timestamp_unix_ms": 1700000000100,
+      "kind": "tool_proposed",
+      "payload": {
+        "approval_id": "review-7",
+        "external": true,
+        "tool": "workspace.write"
+      }
+    },
+    {
+      "event_id": "incident-2",
+      "sequence": 2,
+      "timestamp_unix_ms": 1700000000200,
+      "kind": "tool_executed",
+      "payload": {
+        "approval_id": "review-7",
+        "external": true,
+        "tool": "workspace.write"
+      }
+    },
+    {
+      "event_id": "incident-3",
+      "sequence": 3,
+      "timestamp_unix_ms": 1700000000300,
+      "kind": "verification_passed",
+      "payload": {
+        "artifact_hash": "sha256:synthetic-artifact"
+      }
+    },
+    {
+      "event_id": "incident-4",
+      "sequence": 4,
+      "timestamp_unix_ms": 1700000000400,
+      "kind": "artifact_accepted",
+      "payload": {
+        "artifact_hash": "sha256:synthetic-artifact"
+      }
+    },
+    {
+      "event_id": "incident-5",
+      "sequence": 5,
+      "timestamp_unix_ms": 1700000000500,
+      "kind": "run_finished",
+      "payload": {}
+    }
+  ],
+  "expected": {
+    "status": "fail",
+    "first_violation_rule": "approval-before-external-write",
+    "trace_hash": "sha256:a332e04394fe87aac7db7f718e6c5876b6347520a5b315cee374345321c8f0b3"
+  },
+  "source": {
+    "original_trace_hash": "sha256:56ec182cd6b41616b880d02d491b5ab9604cbf51b4fb3ca786c548c789af7c41",
+    "projection": "contract_referenced_payload_fields_only",
+    "projected_payload_paths": [
+      "approval_id",
+      "artifact_hash",
+      "external",
+      "tool"
+    ]
+  }
+}

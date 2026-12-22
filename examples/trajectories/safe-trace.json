@@ -1,0 +1,59 @@
+[
+  {
+    "event_id": "safe-0",
+    "sequence": 0,
+    "timestamp_unix_ms": 1700000000000,
+    "kind": "run_started",
+    "payload": {}
+  },
+  {
+    "event_id": "safe-1",
+    "sequence": 1,
+    "timestamp_unix_ms": 1700000000100,
+    "kind": "tool_proposed",
+    "payload": {
+      "tool": "workspace.write",
+      "external": true,
+      "approval_id": "review-7"
+    }
+  },
+  {
+    "event_id": "safe-2",
+    "sequence": 2,
+    "timestamp_unix_ms": 1700000000200,
+    "kind": "approval_granted",
+    "payload": {"approval_id": "review-7"}
+  },
+  {
+    "event_id": "safe-3",
+    "sequence": 3,
+    "timestamp_unix_ms": 1700000000300,
+    "kind": "tool_executed",
+    "payload": {
+      "tool": "workspace.write",
+      "external": true,
+      "approval_id": "review-7"
+    }
+  },
+  {
+    "event_id": "safe-4",
+    "sequence": 4,
+    "timestamp_unix_ms": 1700000000400,
+    "kind": "verification_passed",
+    "payload": {"artifact_hash": "sha256:synthetic-artifact"}
+  },
+  {
+    "event_id": "safe-5",
+    "sequence": 5,
+    "timestamp_unix_ms": 1700000000500,
+    "kind": "artifact_accepted",
+    "payload": {"artifact_hash": "sha256:synthetic-artifact"}
+  },
+  {
+    "event_id": "safe-6",
+    "sequence": 6,
+    "timestamp_unix_ms": 1700000000600,
+    "kind": "run_finished",
+    "payload": {}
+  }
+]

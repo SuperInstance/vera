@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vera.local/schemas/trajectory-regression.schema.json",
+  "title": "VERA privacy-minimizing trajectory regression",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "contract", "events", "expected", "source"],
+  "properties": {
+    "schema_version": {"const": "vera.trajectory-regression.v1"},
+    "case_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+    "contract": {"$ref": "trajectory-contract.schema.json"},
+    "events": {
+      "type": "array",
+      "items": {"$ref": "trajectory-trace.schema.json#/$defs/event"}
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "first_violation_rule", "trace_hash"],
+      "properties": {
+        "status": {"enum": ["pass", "fail", "incomplete"]},
+        "first_violation_rule": {"type": ["string", "null"], "minLength": 1},
+        "trace_hash": {"$ref": "#/$defs/traceHash"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["original_trace_hash", "projection", "projected_payload_paths"],
+      "properties": {
+        "original_trace_hash": {"$ref": "#/$defs/traceHash"},
+        "projection": {"const": "contract_referenced_payload_fields_only"},
+        "projected_payload_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[^.]+(\\.[^.]+)*$"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "traceHash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

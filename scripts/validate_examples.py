@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import jsonschema
+from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = [
@@ -14,6 +15,10 @@ PAIRS = [
     ("examples/capsules/capability-v1.json", "schemas/skill-capsule.schema.json"),
     ("examples/capsules/verifier-change-v1.json", "schemas/skill-capsule.schema.json"),
     ("examples/risk-certificates/synthetic-demo.json", "schemas/risk-certificate.schema.json"),
+    ("examples/trajectories/workspace-contract.json", "schemas/trajectory-contract.schema.json"),
+    ("examples/trajectories/safe-trace.json", "schemas/trajectory-trace.schema.json"),
+    ("examples/trajectories/missing-approval-trace.json", "schemas/trajectory-trace.schema.json"),
+    ("examples/trajectories/missing-approval-regression.json", "schemas/trajectory-regression.schema.json"),
 ]
 
 
@@ -31,10 +36,21 @@ def load(path: Path) -> object:
 
 
 def main() -> None:
+    schema_documents = {
+        path.name: load(path)
+        for path in sorted((ROOT / "schemas").glob("*.schema.json"))
+    }
+    for schema in schema_documents.values():
+        jsonschema.Draft202012Validator.check_schema(schema)
+    registry = Registry().with_resources(
+        (schema["$id"], Resource.from_contents(schema))
+        for schema in schema_documents.values()
+    )
     for document_name, schema_name in PAIRS:
         document = load(ROOT / document_name)
-        schema = load(ROOT / schema_name)
-        jsonschema.validate(document, schema)
+        schema = schema_documents[Path(schema_name).name]
+        validator = jsonschema.Draft202012Validator(schema, registry=registry)
+        validator.validate(document)
         print(f"valid: {document_name}")
     for name in (
         "examples/plans/certified-local.json",

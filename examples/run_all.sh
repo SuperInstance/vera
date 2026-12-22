@@ -38,5 +38,30 @@ fi
 
 PYTHONPATH=policy_lab/src python3 -m vera_policy --samples 20000 --seed 42
 PYTHONPATH=policy_lab/src python3 -m vera_policy.tutorials
+PYTHONPATH=policy_lab/src python3 examples/risk-certificates/stratified_demo.py \
+  > "$WORK/stratified-risk.json"
+
+PYTHONPATH=policy_lab/src python3 -m vera_policy.trajectory audit \
+  --contract examples/trajectories/workspace-contract.json \
+  --trace examples/trajectories/safe-trace.json > "$WORK/safe-audit.json"
+if PYTHONPATH=policy_lab/src python3 -m vera_policy.trajectory audit \
+  --contract examples/trajectories/workspace-contract.json \
+  --trace examples/trajectories/missing-approval-trace.json > "$WORK/incident-audit.json"; then
+  echo 'missing-approval trajectory unexpectedly passed' >&2
+  exit 1
+fi
+PYTHONPATH=policy_lab/src python3 -m vera_policy.trajectory freeze \
+  --contract examples/trajectories/workspace-contract.json \
+  --trace examples/trajectories/missing-approval-trace.json \
+  --case-id missing-approval-v1 --output "$WORK/frozen-regression.json" \
+  > "$WORK/freeze.json"
+cmp "$WORK/frozen-regression.json" examples/trajectories/missing-approval-regression.json
+if grep -Eq 'synthetic-not-a-real-secret|Synthetic prompt omitted during freeze|Unreferenced synthetic tool output' \
+  "$WORK/frozen-regression.json"; then
+  echo 'unreferenced payload survived regression projection' >&2
+  exit 1
+fi
+PYTHONPATH=policy_lab/src python3 -m vera_policy.trajectory replay \
+  --case "$WORK/frozen-regression.json" > "$WORK/replay.json"
 
 echo 'All executable examples and negative checks passed.'

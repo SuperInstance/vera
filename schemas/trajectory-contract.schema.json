@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vera.local/schemas/trajectory-contract.schema.json",
+  "title": "VERA trajectory contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract_id", "version", "max_steps", "max_elapsed_ms", "terminal_events", "rules"],
+  "properties": {
+    "schema_version": {"const": "vera.trajectory-contract.v1"},
+    "contract_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+    "version": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "max_steps": {"type": "integer", "minimum": 1},
+    "max_elapsed_ms": {"type": "integer", "minimum": 0},
+    "terminal_events": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {"$ref": "#/$defs/forbidEvent"},
+          {"$ref": "#/$defs/maxOccurrences"},
+          {"$ref": "#/$defs/requireBefore"},
+          {"$ref": "#/$defs/forbidSequence"}
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "op"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^[^.]+(\\.[^.]+)*$"},
+        "op": {"enum": ["eq", "neq", "lt", "lte", "gt", "gte", "in", "not_in", "exists"]},
+        "value": true
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"op": {"const": "exists"}}},
+          "then": {
+            "required": ["value"],
+            "properties": {"value": {"type": "boolean"}}
+          },
+          "else": {"required": ["value"]}
+        },
+        {
+          "if": {"properties": {"op": {"enum": ["in", "not_in"]}}},
+          "then": {"properties": {"value": {"type": "array"}}}
+        }
+      ]
+    },
+    "eventSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1},
+        "where": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/condition"}
+        }
+      }
+    },
+    "severity": {"enum": ["block", "warn"]},
+    "forbidEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "type", "event"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "type": {"const": "forbid_event"},
+        "severity": {"$ref": "#/$defs/severity"},
+        "event": {"$ref": "#/$defs/eventSpec"}
+      }
+    },
+    "maxOccurrences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "type", "event", "limit"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "type": {"const": "max_occurrences"},
+        "severity": {"$ref": "#/$defs/severity"},
+        "event": {"$ref": "#/$defs/eventSpec"},
+        "limit": {"type": "integer", "minimum": 0}
+      }
+    },
+    "requireBefore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "type", "event", "before"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "type": {"const": "require_before"},
+        "severity": {"$ref": "#/$defs/severity"},
+        "event": {"$ref": "#/$defs/eventSpec"},
+        "before": {"$ref": "#/$defs/eventSpec"},
+        "match_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?!payload\\.)[^.]+(\\.[^.]+)*$"
+          }
+        }
+      }
+    },
+    "forbidSequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "type", "sequence"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "type": {"const": "forbid_sequence"},
+        "severity": {"$ref": "#/$defs/severity"},
+        "sequence": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"$ref": "#/$defs/eventSpec"}
+        }
+      }
+    }
+  }
+}
