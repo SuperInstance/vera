@@ -71,7 +71,7 @@ pub fn hash_bytes(domain: &str, payload: &[u8]) -> String {
     hasher.update(domain.as_bytes());
     hasher.update((payload.len() as u64).to_be_bytes());
     hasher.update(payload);
-    format!("{:x}", hasher.finalize())
+    hex::encode(hasher.finalize())
 }
 
 /// Produces a domain-separated SHA-256 content hash.

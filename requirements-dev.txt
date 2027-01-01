@@ -1,3 +1,11 @@
-numpy>=2.5.5,<3
+# numpy 2.5.x requires Python >= 3.12.  Measured against PyPI:
+# numpy 2.5.5 declares requires_python ">= 3.12" and ships no cp311
+# wheel, so the 3.11 matrix leg could not install it -- the job died
+# with "No matching distribution found for numpy<3,>=2.5.5".
+# 2.4.x is the newest line that still supports 3.11 (numpy 2.4.6
+# declares requires_python ">= 3.11" and ships cp311 manylinux x86_64
+# wheels), so 3.11 gets 2.4 and 3.12+ keeps the 2.5.5 floor.
+numpy>=2.5.5,<3; python_version >= "3.12"
+numpy>=2.4,<3; python_version < "3.12"
 jsonschema>=4.26.0,<5
 mkdocs>=1.6.1,<2
