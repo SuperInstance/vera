@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust:
+    name: Rust workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain (CI gate toolchain)
+        uses: dtolnay/rust-toolchain@1.101.0
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run tests
+        run: cargo test --locked --workspace --all-targets
+
+      - name: Run doctests
+        run: cargo test --doc --locked --workspace
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Read declared MSRV
+        id: msrv
+        run: |
+          MSRV=$(python3 -c "import re;t=open('Cargo.toml').read();m=re.search(r'^rust-version\s*=\s*\"([^\"]+)\"',t,re.M);print(m.group(1) if m else '')")
+          echo "msrv=$MSRV" >> "$GITHUB_OUTPUT"
+
+      - name: Install MSRV toolchain
+        if: steps.msrv.outputs.msrv != ''
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.msrv.outputs.msrv }}
+
+      - name: Test on declared MSRV
+        if: steps.msrv.outputs.msrv != ''
+        run: cargo +${{ steps.msrv.outputs.msrv }} test --locked --workspace
+
+  python:
+    name: Python labs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install python dependencies
+        run: python -m pip install --upgrade -r requirements-dev.txt
+
+      - name: policy_lab tests
+        run: PYTHONPATH=policy_lab/src python -m unittest discover -s policy_lab/tests -v
+
+      - name: field_lab tests
+        run: python -m unittest discover -s field_lab/tests -v
